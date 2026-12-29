@@ -137,4 +137,25 @@ public sealed class WhatsNewTests
         Assert.Equal(images.Count, view.Document.Blocks.OfType<System.Windows.Documents.BlockUIContainer>().Count());
         return Task.CompletedTask;
     });
+
+    [Theory]
+    [InlineData("đậm", "1.3.0")]
+    [InlineData("DAM ba", "1.3.0")]          // không dấu, đảo thứ tự, chữ nằm trong dấu **
+    [InlineData("phân công", "1.3.0")]       // mô tả của ảnh
+    [InlineData("team-assign", "")]          // tên file ảnh thì không tính
+    [InlineData("1.2", "1.2.0")]
+    [InlineData("v1.2.0", "1.2.0")]
+    [InlineData("  ", "1.3.0 1.2.0 1.1.0")]  // chưa gõ gì thì hiện tất cả
+    [InlineData("không lấy", "")]
+    public void Tim_trong_lich_su(string query, string expected) =>
+        Assert.Equal(expected, string.Join(' ', Markdown.Parse(VersionHistory.Search(History, query)).Where(b => b.Kind == MdKind.Heading).Select(b => b.Text.Split(' ')[1])));
+
+    [Fact]
+    public void Tim_thi_noi_ban_som_nhat_va_chi_hien_dong_khop()
+    {
+        var history = VersionHistory.Parse("## Lịch sử cập nhật\n**1.3.0** (c)\n- sửa thông báo\n- việc khác\n**1.2.0** (b)\n- khác\n**1.1.0** (a)\n- thêm thông báo\n", english: false);
+        var text = VersionHistory.Search(history, "thong bao");
+        Assert.StartsWith("Tìm thấy ở 2 phiên bản, sớm nhất là bản 1.1.0.", text);
+        Assert.DoesNotContain("khác", text);
+    }
 }

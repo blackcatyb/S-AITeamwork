@@ -40,6 +40,8 @@ public sealed class Dialogs(AppPaths paths, AppSettings settings, IReadOnlyList<
 
     public bool HasOpenWindow => Application.Current.Windows.OfType<Window>().Any(w => w != Main && w.IsVisible);
 
+    public bool IsOutOfSight => Main is { IsVisible: false } or { WindowState: WindowState.Minimized };
+
     public bool StartInstaller(string file) => ((App)Application.Current).StartInstaller(file);
 
     public void StartInstallerOnExit(string file) => ((App)Application.Current).LaunchInstaller(file, reopen: false);

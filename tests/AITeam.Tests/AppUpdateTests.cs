@@ -419,4 +419,30 @@ public sealed class AppUpdateTests
         Assert.Single(one.Dialogs.Asked);
         Assert.False(update.WillInstallOnExit);
     });
+
+    // ----- Nhắc khi tải xong -----
+
+    [Fact]
+    public Task Tai_xong_luc_cua_so_an_thi_bao_va_cho_nguoi_dung() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        one.Dialogs.IsOutOfSight = true;
+        var update = await Downloaded(one, answer: 0);
+        Assert.Empty(one.Dialogs.Installers);
+        Assert.Contains("Cài ngay", one.Dialogs.Notified[^1]);
+        await Click(update); // mở cửa sổ rồi bấm Cài ngay
+        Assert.Single(one.Dialogs.Installers);
+    });
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)] // đang nhìn thấy dòng báo ở cột trái, không cần nhắc thêm
+    public Task Cai_khi_thoat_chi_nhac_khi_cua_so_an(bool hidden, int extra) => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        one.Dialogs.IsOutOfSight = hidden;
+        await Downloaded(one, answer: 1);
+        Assert.Equal(extra, one.Dialogs.Notified.Count(n => n.Contains("cài khi bạn thoát")));
+        Assert.Empty(one.Dialogs.Installers);
+    });
 }

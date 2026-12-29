@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using AITeam.Services;
@@ -62,10 +63,10 @@ public sealed class MarkdownView : RichTextBox
         picture.StreamSource = source;
         picture.EndInit();
         var image = new Image { Source = picture, MaxWidth = Math.Min(picture.PixelWidth, 600), Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
-        AutomationProperties.SetName(image, block.Text);
-        var frame = new Border { Child = image, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left };
-        frame.SetResourceReference(Border.BorderBrushProperty, "OutlineLine");
-        return new BlockUIContainer(frame) { Margin = new Thickness(4, 8, 0, 8) };
+        var open = new Button { Content = image, Padding = new Thickness(2), HorizontalAlignment = HorizontalAlignment.Left, Cursor = Cursors.Hand, ToolTip = T("Bấm để xem ảnh to") };
+        AutomationProperties.SetName(open, T($"Xem ảnh to: {block.Text}"));
+        open.Click += (_, _) => new ImageWindow(block.Text, picture) { Owner = Window.GetWindow(open) }.ShowDialog();
+        return new BlockUIContainer(open) { Margin = new Thickness(4, 8, 0, 8) };
     }
 
     private static Paragraph DrawText(string text, Thickness margin, double size = 14, bool bold = false)

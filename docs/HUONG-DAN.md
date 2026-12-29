@@ -196,12 +196,14 @@ Khi ứng dụng nằm ở khay hệ thống, bấm biểu tượng để mở l
 2. Bấm **Cập nhật**. Ứng dụng cho xem có gì mới và dung lượng (khoảng 190 MB). Bạn đồng ý thì mới tải.
 3. Đang tải vẫn làm việc bình thường, bấm **Hủy** được.
 4. Tải xong, ứng dụng so mã SHA-256 của file với mã trên GitHub. Không khớp thì xóa file và không cài.
-5. Ứng dụng đóng lại, cài đè rồi tự mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên. Nếu AI đang làm việc, hoặc bạn đang mở một cửa sổ như Cài đặt, thì ứng dụng chờ bạn bấm **Cài ngay**.
+5. Ứng dụng đóng lại, cài đè rồi tự mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên. Nếu AI đang làm việc, bạn đang mở một cửa sổ như Cài đặt, hoặc cửa sổ ứng dụng đang ẩn, thì ứng dụng chờ bạn bấm **Cài ngay** và báo bằng thông báo Windows.
 
    Đang bận thì chọn **Cài khi thoát**: ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát hẳn, và cài xong không tự mở lại. Đổi ý thì bấm **Cài ngay** hoặc **Thôi, để sau** ở cột trái. Thu nhỏ xuống khay không phải là thoát. Nếu bạn tắt máy mà chưa thoát ứng dụng thì lần này chưa cài, ứng dụng vẫn nhớ lựa chọn cho lần thoát sau.
 
    ![Bản mới chờ cài khi thoát](images/exit-vi.png)
-6. Lần mở đầu sau khi cập nhật, ứng dụng hiện tóm tắt những thay đổi, gồm cả các bản bạn đã bỏ qua ở giữa. Cửa sổ này chỉ hiện một lần. Muốn xem lại thì bấm **Có gì mới** trong **Cài đặt > Giới thiệu**, không cần mạng.
+6. Lần mở đầu sau khi cập nhật, ứng dụng hiện tóm tắt những thay đổi, gồm cả các bản bạn đã bỏ qua ở giữa. Cửa sổ này chỉ hiện một lần. Muốn xem lại thì bấm **Có gì mới** trong **Cài đặt > Giới thiệu**, không cần mạng. Ở đó có ô tìm kiếm: gõ tên chức năng để biết có từ bản nào, hoặc gõ số phiên bản. Bấm vào ảnh để xem ảnh to.
+
+   ![Tìm một chức năng trong lịch sử](images/search-vi.png)
 
    ![Tóm tắt thay đổi sau khi cập nhật](images/whats-new-vi.png)
 
@@ -258,6 +260,12 @@ Cũng chưa thử với AI thật: vòng sửa lỗi sau rà soát, bấm Dừng
 Nút **Cài tự động** và bước cài công cụ trong bộ cài mới thử bằng giả lập; riêng việc đọc số MB và hủy khi đang tải đã thử với một gói winget thật. Các bước dành cho máy không có winget cũng mới thử bằng giả lập. Việc xem bản mới của công cụ AI đã thử với winget thật, còn nút **Cập nhật** trên thẻ công cụ mới thử bằng giả lập.
 
 ## Lịch sử cập nhật
+
+**1.22.0** (29/12/2026)
+- Thông báo Windows khi bản mới tải xong mà cửa sổ đang ẩn. Lúc đó ứng dụng chờ bạn bấm **Cài ngay**, không tự đóng rồi mở lại.
+- Bấm vào ảnh trong **Có gì mới** để xem ảnh to.
+- Ô tìm kiếm trong **Có gì mới**: gõ tên chức năng, có dấu hay không dấu, để biết có từ bản nào.
+<!-- ảnh: search-vi.png | Tìm một chức năng trong cửa sổ Có gì mới -->
 
 **1.21.0** (29/12/2026)
 - Thêm nút **Có gì mới** trong **Cài đặt > Giới thiệu** để xem lại thay đổi của từng phiên bản, không cần mạng.

@@ -102,6 +102,7 @@ internal sealed class FakeDialogs : IDialogs
     public string? AskText(string title, string label, string value) => Text;
     public void ShowSettings(BackupListViewModel backups, AppUpdateViewModel update) { }
     public bool HasOpenWindow { get; set; }
+    public bool IsOutOfSight { get; set; }
     public List<string> Installers { get; } = [];
     public List<string> OnExit { get; } = [];
     public void StartInstallerOnExit(string file)

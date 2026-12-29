@@ -109,8 +109,11 @@ public partial class SettingsWindow : Window
 
     private void OpenDataFolder(object sender, RoutedEventArgs e) => ShellOpen.Folder(_paths.Root);
 
-    private void ShowHistory(object sender, RoutedEventArgs e) =>
-        new TextWindow(T("Có gì mới"), VersionHistory.All(VersionHistory.Load(L.IsEnglish))) { Owner = this }.ShowDialog();
+    private void ShowHistory(object sender, RoutedEventArgs e)
+    {
+        var history = VersionHistory.Load(L.IsEnglish);
+        new TextWindow(T("Có gì mới"), VersionHistory.All(history), query => VersionHistory.Search(history, query)) { Owner = this }.ShowDialog();
+    }
 
     private void OpenGuide(object sender, RoutedEventArgs e)
     {

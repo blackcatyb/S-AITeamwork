@@ -7,7 +7,11 @@
         FontFamily="Segoe UI" FontSize="14"
         Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <DockPanel Margin="16">
-        <Button DockPanel.Dock="Bottom" Content="{l:T 'Đóng'}" IsCancel="True" IsDefault="True" MinWidth="84" HorizontalAlignment="Right" Margin="0,12,0,0"/>
+        <Grid x:Name="SearchRow" DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="Collapsed">
+            <TextBox x:Name="SearchBox" AutomationProperties.Name="{l:T 'Tìm trong lịch sử'}" TextChanged="Search"/>
+            <TextBlock x:Name="SearchHint" Text="{l:T 'Tìm chức năng hoặc số phiên bản'}" Style="{StaticResource Secondary}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0"/>
+        </Grid>
+        <Button x:Name="CloseButton" DockPanel.Dock="Bottom" Content="{l:T 'Đóng'}" IsCancel="True" IsDefault="True" MinWidth="84" HorizontalAlignment="Right" Margin="0,12,0,0"/>
         <v:MarkdownView x:Name="Body" MaxHeight="500" BorderThickness="0" Background="Transparent" VerticalScrollBarVisibility="Auto"/>
     </DockPanel>
 </Window>

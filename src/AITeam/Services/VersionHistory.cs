@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace AITeam.Services;
@@ -56,6 +58,33 @@ public static partial class VersionHistory
 
     /// <summary>Toàn bộ lịch sử, để xem lại bất cứ lúc nào.</summary>
     public static string All(IReadOnlyList<VersionNotes> history) => Write(history.Where(v => v.Lines.Count > 0));
+
+    /// <summary>
+    /// Những dòng có đủ các từ đang tìm, không phân biệt hoa thường và dấu. Gõ số phiên bản thì hiện trọn bản đó.
+    /// Dòng đầu nói luôn bản sớm nhất, vì thường tìm để biết chức năng có từ bản nào.
+    /// </summary>
+    public static string Search(IReadOnlyList<VersionNotes> history, string query)
+    {
+        var words = Plain(query).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0) return All(history);
+        var number = query.Trim().TrimStart('v', 'V');
+        var found = history
+            .Select(v => $"{v.Version}.".StartsWith(number.TrimEnd('.') + ".", StringComparison.Ordinal) ? v : v with { Lines = [.. v.Lines.Where(Matches)] })
+            .Where(v => v.Lines.Count > 0).ToList();
+        if (found.Count == 0) return T("Không tìm thấy. Hãy thử từ khác hoặc ngắn hơn.");
+        return T($"Tìm thấy ở {found.Count} phiên bản, sớm nhất là bản {found[^1].Version}.") + "\n\n" + Write(found);
+
+        bool Matches(string line)
+        {
+            var text = Plain(line.StartsWith("![") ? line[..line.IndexOf(']')] : line); // không tìm trong tên file ảnh
+            return words.All(text.Contains);
+        }
+    }
+
+    /// <summary>Bỏ dấu, chữ hoa và ký hiệu Markdown để so sánh.</summary>
+    private static string Plain(string text) =>
+        string.Concat(text.Normalize(NormalizationForm.FormD).Where(c => c is not ('*' or '`') && CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark))
+            .ToLowerInvariant().Replace('đ', 'd').Replace('’', '\'');
 
     private static string Write(IEnumerable<VersionNotes> versions) =>
         string.Join("\n\n", versions.Select(v => $"### {T($"Bản {v.Version}")} {v.Date}\n{string.Join('\n', v.Lines)}"));

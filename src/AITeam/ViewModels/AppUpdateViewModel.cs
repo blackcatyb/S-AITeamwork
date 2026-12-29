@@ -158,15 +158,20 @@ public sealed class AppUpdateViewModel : ObservableObject
             var changes = release.Changes(L.IsEnglish);
             var answer = _dialogs.Ask(T($"Cập nhật lên bản {release.Version}"),
                 (changes.Length > 0 ? T($"Có gì mới:\n{changes}\n\n") : "")
-                + T($"Ứng dụng sẽ tải {release.Size / 1_000_000.0:0} MB từ GitHub, kiểm tra file, đóng lại, cài đè rồi mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên.\n\nNếu lúc tải xong AI đang làm việc, ứng dụng sẽ chờ bạn bấm Cài ngay. Chọn Cài khi thoát thì ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát."),
+                + T($"Ứng dụng sẽ tải {release.Size / 1_000_000.0:0} MB từ GitHub, kiểm tra file, đóng lại, cài đè rồi mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên.\n\nNếu lúc tải xong AI đang làm việc hoặc cửa sổ đang ẩn, ứng dụng sẽ chờ bạn bấm Cài ngay. Chọn Cài khi thoát thì ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát."),
                 T("Cập nhật"), T("Cài khi thoát"), T("Để sau"));
             if (answer is not (0 or 1)) return;
             await DownloadAsync(release);
             Write(_saved with { Ready = true, OnExit = answer == 1 });
             Step = UpdateStep.Ready;
-            if (answer == 1) return;
-            if (!_isBusy() && !_dialogs.HasOpenWindow) await InstallAsync();
-            else _dialogs.Notify(T($"Đã tải xong bản {release.Version}. Khi AI làm xong, hãy bấm Cài ngay ở cột trái."));
+            if (answer == 1)
+            {
+                if (_dialogs.IsOutOfSight) _dialogs.Notify(T($"Đã tải xong bản {release.Version}. Ứng dụng sẽ cài khi bạn thoát."));
+            }
+            else if (_isBusy()) _dialogs.Notify(T($"Đã tải xong bản {release.Version}. Khi AI làm xong, hãy bấm Cài ngay ở cột trái."));
+            else if (_dialogs.IsOutOfSight || _dialogs.HasOpenWindow) // không tự đóng rồi bật cửa sổ lên khi người dùng đã chuyển sang việc khác
+                _dialogs.Notify(T($"Đã tải xong bản {release.Version}. Hãy mở ứng dụng rồi bấm Cài ngay ở cột trái."));
+            else await InstallAsync();
         }
         catch (OperationCanceledException) { Step = UpdateStep.Available; }
         catch (Exception e) when (e is ToolException or IOException or UnauthorizedAccessException)

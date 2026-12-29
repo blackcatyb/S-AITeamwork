@@ -219,12 +219,14 @@ When the app is in the system tray, click its icon to open it, or right-click an
 2. Click **Update**. The app shows what is new and the download size (about 190 MB). Nothing is downloaded until you agree.
 3. You can keep working during the download, or click **Cancel**.
 4. After the download, the app compares the file's SHA-256 with the one on GitHub. If they don't match, the file is deleted and nothing is installed.
-5. The app closes, installs the update and opens again. Your projects, chats and settings are kept. If an AI is working, or a window such as Settings is open, the app waits for you to click **Install now**.
+5. The app closes, installs the update and opens again. Your projects, chats and settings are kept. If an AI is working, a window such as Settings is open, or the app window is hidden, the app waits for you to click **Install now** and tells you with a Windows notification.
 
    If you are busy, choose **Install on exit**: the app downloads the update now but installs it only when you quit, and does not reopen afterwards. To change your mind, click **Install now** or **No, later** in the left column. Minimizing to the tray does not count as quitting. If you shut down Windows without quitting the app, the update is not installed that time, and your choice is kept for the next time you quit.
 
    ![A new version waiting to be installed on exit](images/exit-en.png)
-6. The first time the app opens after an update, it shows a summary of the changes, including versions you skipped. This window appears only once. To read it again, click **What's new** in **Settings > About**. No internet is needed.
+6. The first time the app opens after an update, it shows a summary of the changes, including versions you skipped. This window appears only once. To read it again, click **What's new** in **Settings > About**. No internet is needed. There you can search for a feature to see which version added it, or type a version number. Click a picture to enlarge it.
+
+   ![Searching for a feature in the history](images/search-en.png)
 
    ![Summary of changes after an update](images/whats-new-en.png)
 
@@ -281,6 +283,12 @@ Also not tried with real AI: the fix round after a review, clicking Stop partway
 The **Install** button and the tool installation step in the installer have only been tried in simulation, although reading the MB count and canceling a download were tried with a real winget package. The steps for PCs without winget have also only been tried in simulation. Checking for new versions of the AI tools was tried with real winget, while the **Update** button on the tool cards has only been tried in simulation.
 
 ## Version history
+
+**1.22.0** (29 Dec 2026)
+- A Windows notification when a new version finishes downloading while the window is hidden. The app then waits for you to click **Install now** instead of closing and reopening by itself.
+- Click a picture in **What's new** to enlarge it.
+- A search box in **What's new**: type a feature, with or without accents, to see which version added it.
+<!-- ảnh: search-en.png | Searching for a feature in the What's new window -->
 
 **1.21.0** (29 Dec 2026)
 - Added a **What's new** button in **Settings > About** to see the changes in each version again, with no internet needed.
