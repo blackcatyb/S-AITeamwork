@@ -227,16 +227,18 @@
         <Border Grid.Row="3" DataContext="{Binding Update}" Margin="4,6,4,4" Padding="10,8" CornerRadius="6" Background="{DynamicResource AmberSoftFill}"
                 Visibility="{Binding IsShown, Converter={StaticResource ShowIf}}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding UpdateCommand}" Style="{StaticResource BlueButton}" Margin="8,0,0,0" Padding="10,4"
+                <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding UpdateCommand}" Style="{StaticResource BlueButton}" Margin="8,0,0,0" Padding="10,4" VerticalAlignment="Center"
                         AutomationProperties.Name="{Binding ButtonText, StringFormat='{}{0} S-AITeamwork'}"
                         Visibility="{Binding CanUpdate, Converter={StaticResource ShowIf}}"/>
-                <Button DockPanel.Dock="Right" Content="{l:T 'Hủy'}" Command="{Binding CancelCommand}" Style="{StaticResource OutlineButton}" Margin="8,0,0,0" Padding="10,4"
+                <Button DockPanel.Dock="Right" Content="{l:T 'Hủy'}" Command="{Binding CancelCommand}" Style="{StaticResource OutlineButton}" Margin="8,0,0,0" Padding="10,4" VerticalAlignment="Center"
                         AutomationProperties.Name="{l:T 'Hủy tải bản mới'}"
                         Visibility="{Binding IsDownloading, Converter={StaticResource ShowIf}}"/>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource AmberSoftText}"/>
                     <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="4" Margin="0,4,0,0" AutomationProperties.Name="{Binding Text}"
                                  Visibility="{Binding IsDownloading, Converter={StaticResource ShowIf}}"/>
+                    <Button Content="{Binding ExitText}" Command="{Binding ExitCommand}" Style="{StaticResource LinkButton}" FontSize="12" HorizontalAlignment="Left" Margin="-5,2,0,0"
+                            Visibility="{Binding IsReady, Converter={StaticResource ShowIf}}"/>
                 </StackPanel>
             </DockPanel>
         </Border>

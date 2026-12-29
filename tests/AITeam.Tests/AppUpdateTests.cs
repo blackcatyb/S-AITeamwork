@@ -111,10 +111,12 @@ public sealed class AppUpdateTests
     [Fact]
     public void Tham_so_bo_cai_khop_voi_file_iss()
     {
-        Assert.Contains("/SILENT", UpdateFile.Arguments(true, "vi"));
-        Assert.Contains("/CAPNHAT=1", UpdateFile.Arguments(true, "vi"));
-        Assert.Contains("/LANG=en", UpdateFile.Arguments(true, "en"));
-        Assert.DoesNotContain("/SILENT", UpdateFile.Arguments(false, "vi"));
+        Assert.Contains("/SILENT", UpdateFile.Arguments(true, true, "vi"));
+        Assert.Contains("/CAPNHAT=1", UpdateFile.Arguments(true, true, "vi"));
+        Assert.Contains("/LANG=en", UpdateFile.Arguments(true, true, "en"));
+        Assert.DoesNotContain("/SILENT", UpdateFile.Arguments(false, true, "vi"));
+        Assert.Contains("/SILENT", UpdateFile.Arguments(true, false, "vi"));
+        Assert.DoesNotContain("/CAPNHAT=1", UpdateFile.Arguments(true, false, "vi")); // cài lúc thoát thì không tự mở lại
         var script = File.ReadAllText(Path.Combine(Here(), "..", "..", "cai-dat", "S-AITeamwork.iss"));
         Assert.Contains("{param:CAPNHAT|0}", script);
         Assert.Contains("OutputBaseFilename={#Name}-Setup-{#Version}", script);
@@ -173,7 +175,7 @@ public sealed class AppUpdateTests
         Assert.Single(one.Dialogs.Notified);
         Assert.False(Directory.Exists(one.Paths.Updates));
 
-        one.Dialogs.Answer = 1; // Để sau
+        one.Dialogs.Answer = 2; // Để sau
         await Click(update);
         Assert.Contains("Chức năng mới của bản giả lập", Assert.Single(one.Dialogs.Messages));
         Assert.False(Directory.Exists(one.Paths.Updates));
@@ -323,5 +325,98 @@ public sealed class AppUpdateTests
         await Idle(update);
         Assert.Equal("Bạn đang dùng bản mới nhất.", update.Status);
         Assert.False(update.IsShown);
+    });
+
+    // ----- Cài khi thoát -----
+
+    private static async Task<AppUpdateViewModel> Downloaded(Case one, int answer)
+    {
+        one.Dialogs.Answer = answer;
+        var update = one.Open();
+        await update.TickAsync();
+        await Click(update);
+        Assert.Equal(UpdateStep.Ready, update.Step);
+        return update;
+    }
+
+    [Fact]
+    public Task Chon_cai_khi_thoat_thi_tai_ngay_nhung_chi_cai_luc_thoat() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        var update = await Downloaded(one, answer: 1);
+        Assert.Empty(one.Dialogs.Installers);
+        Assert.True(update is { WillInstallOnExit: true, CanUpdate: true }); // đổi ý thì vẫn cài ngay được
+        update.InstallOnExit();
+        update.InstallOnExit();
+        Assert.Equal(["S-AITeamwork-Setup-99.0.0.exe"], one.Dialogs.OnExit);
+        Assert.Empty(one.Dialogs.Installers);
+    });
+
+    [Fact]
+    public Task Khong_chon_thi_thoat_khong_cai_gi() => Ui.Run(async () =>
+    {
+        using var one = new Case { Busy = true };
+        one.Open().InstallOnExit();
+        var update = await Downloaded(one, answer: 0);
+        update.InstallOnExit();
+        Assert.Empty(one.Dialogs.OnExit);
+
+        update.ExitCommand.Execute(null); // chọn sau khi đã tải
+        Assert.True(update.WillInstallOnExit);
+        update.ExitCommand.Execute(null); // thôi
+        update.InstallOnExit();
+        Assert.Empty(one.Dialogs.OnExit);
+    });
+
+    [Fact]
+    public Task Mo_lai_van_nho_file_da_tai_va_lua_chon() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        await Downloaded(one, answer: 1); // Windows tắt máy, hoặc mở lại để đổi ngôn ngữ, nên chưa cài
+        var update = one.Open();
+        await update.TickAsync();
+        Assert.Equal((UpdateStep.Ready, true), (update.Step, update.WillInstallOnExit));
+        update.InstallOnExit();
+        Assert.Single(one.Dialogs.OnExit);
+
+        update = one.Open(); // người dùng hủy bộ cài: vẫn còn nút Cài ngay, nhưng không tự cài lần nữa
+        await update.TickAsync();
+        Assert.Equal((UpdateStep.Ready, false), (update.Step, update.WillInstallOnExit));
+
+        update = one.Open("99.0.0"); // đã cài xong thì dọn file
+        await update.TickAsync();
+        Assert.False(update.IsShown);
+        Assert.False(Directory.Exists(one.Paths.Updates));
+    });
+
+    [Fact]
+    public Task File_da_tai_bi_mat_hoac_bi_doi_thi_khong_chay_luc_thoat() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        await Downloaded(one, answer: 1);
+        var file = Path.Combine(one.Paths.Updates, "S-AITeamwork-Setup-99.0.0.exe");
+        var bytes = File.ReadAllBytes(file);
+        bytes[5]++;
+        File.WriteAllBytes(file, bytes); // đúng dung lượng nhưng sai nội dung
+        var update = one.Open();
+        await update.TickAsync();
+        update.InstallOnExit();
+        Assert.Empty(one.Dialogs.OnExit);
+
+        File.Delete(file);
+        update = one.Open();
+        await update.TickAsync();
+        Assert.Equal(UpdateStep.Available, update.Step); // mất file thì về lại nút Cập nhật
+    });
+
+    [Fact]
+    public Task Khong_chay_duoc_luc_thoat_thi_khong_lam_treo_viec_thoat() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        var update = await Downloaded(one, answer: 1);
+        one.Dialogs.InstallerProblem = "bị chặn";
+        update.InstallOnExit();
+        Assert.Single(one.Dialogs.Asked);
+        Assert.False(update.WillInstallOnExit);
     });
 }

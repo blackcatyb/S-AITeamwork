@@ -13,7 +13,7 @@ public partial class TextWindow : Window
         ContentRendered += (_, _) => // chỉ vừa khít nội dung lúc mở, sau đó kéo to nhỏ tùy ý
         {
             SizeToContent = SizeToContent.Manual;
-            MaxHeight = double.PositiveInfinity;
+            Body.MaxHeight = double.PositiveInfinity;
         };
     }
 }

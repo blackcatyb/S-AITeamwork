@@ -18,6 +18,7 @@ public sealed class WhatsNewTests
         **1.3.0** (3/1/2027)
         - Ba **đậm**
         - Ba nữa
+        <!-- ảnh: team-assign-vi.png | Bảng phân công -->
 
         **1.2.0** (2/1/2027)
         - Hai
@@ -37,7 +38,7 @@ public sealed class WhatsNewTests
     public void Doc_dung_phan_lich_su()
     {
         Assert.Equal(["1.3.0", "1.2.0", "1.1.0", "1.0.0"], History.Select(v => v.Version.ToString()));
-        Assert.Equal(("(3/1/2027)", 2), (History[0].Date, History[0].Lines.Count));
+        Assert.Equal(("(3/1/2027)", 3), (History[0].Date, History[0].Lines.Count));
         Assert.Empty(History[^1].Lines);
     }
 
@@ -110,6 +111,30 @@ public sealed class WhatsNewTests
         main.ShowWhatsNew();
         Assert.Equal(shown, dialogs.Texts.Count);
         Assert.Equal(AboutInfo.Version, main.Settings.LastVersion);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public void Anh_minh_hoa_nam_dung_ban_va_chi_nhan_anh_cua_ung_dung()
+    {
+        var blocks = Markdown.Parse(VersionHistory.All(History));
+        Assert.Equal(new MdBlock(MdKind.Image, "Bảng phân công", Marker: "team-assign-vi.png"), Assert.Single(blocks, b => b.Kind == MdKind.Image));
+        string[] others = ["![a](https://example.com/a.png)", "![a](C:/a.png)", "![a](app:thu-muc/a.png)", "![a](a.png)"];
+        Assert.All(others, text => Assert.DoesNotContain(Markdown.Parse(text), b => b.Kind == MdKind.Image));
+    }
+
+    /// <summary>Ảnh nêu trong lịch sử phải được nhúng vào ứng dụng, và đúng ngôn ngữ.</summary>
+    [Theory]
+    [InlineData(false, "-vi.png")]
+    [InlineData(true, "-en.png")]
+    public Task Moi_anh_trong_lich_su_deu_hien_duoc(bool english, string ending) => Ui.Run(() =>
+    {
+        var text = VersionHistory.All(VersionHistory.Load(english));
+        var images = Markdown.Parse(text).Where(b => b.Kind == MdKind.Image).ToList();
+        Assert.NotEmpty(images);
+        Assert.All(images, i => Assert.EndsWith(ending, i.Marker));
+        var view = new AITeam.Views.MarkdownView { Text = text };
+        Assert.Equal(images.Count, view.Document.Blocks.OfType<System.Windows.Documents.BlockUIContainer>().Count());
         return Task.CompletedTask;
     });
 }

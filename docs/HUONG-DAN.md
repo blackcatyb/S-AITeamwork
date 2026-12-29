@@ -197,7 +197,11 @@ Khi ứng dụng nằm ở khay hệ thống, bấm biểu tượng để mở l
 3. Đang tải vẫn làm việc bình thường, bấm **Hủy** được.
 4. Tải xong, ứng dụng so mã SHA-256 của file với mã trên GitHub. Không khớp thì xóa file và không cài.
 5. Ứng dụng đóng lại, cài đè rồi tự mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên. Nếu AI đang làm việc, hoặc bạn đang mở một cửa sổ như Cài đặt, thì ứng dụng chờ bạn bấm **Cài ngay**.
-6. Lần mở đầu sau khi cập nhật, ứng dụng hiện tóm tắt những thay đổi, gồm cả các bản bạn đã bỏ qua ở giữa. Cửa sổ này chỉ hiện một lần. Muốn xem lại thì mở mục [Lịch sử cập nhật](#lịch-sử-cập-nhật).
+
+   Đang bận thì chọn **Cài khi thoát**: ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát hẳn, và cài xong không tự mở lại. Đổi ý thì bấm **Cài ngay** hoặc **Thôi, để sau** ở cột trái. Thu nhỏ xuống khay không phải là thoát. Nếu bạn tắt máy mà chưa thoát ứng dụng thì lần này chưa cài, ứng dụng vẫn nhớ lựa chọn cho lần thoát sau.
+
+   ![Bản mới chờ cài khi thoát](images/exit-vi.png)
+6. Lần mở đầu sau khi cập nhật, ứng dụng hiện tóm tắt những thay đổi, gồm cả các bản bạn đã bỏ qua ở giữa. Cửa sổ này chỉ hiện một lần. Muốn xem lại thì bấm **Có gì mới** trong **Cài đặt > Giới thiệu**, không cần mạng.
 
    ![Tóm tắt thay đổi sau khi cập nhật](images/whats-new-vi.png)
 
@@ -255,6 +259,14 @@ Nút **Cài tự động** và bước cài công cụ trong bộ cài mới th�
 
 ## Lịch sử cập nhật
 
+**1.21.0** (29/12/2026)
+- Thêm nút **Có gì mới** trong **Cài đặt > Giới thiệu** để xem lại thay đổi của từng phiên bản, không cần mạng.
+- **Cài khi thoát**: tải bản mới ngay, nhưng chỉ cài lúc bạn thoát ứng dụng, không ngắt việc đang làm.
+- Bộ cài đã tải xong được giữ lại khi mở lại ứng dụng, không phải tải lần nữa.
+- Cửa sổ Có gì mới có ảnh minh họa cho chức năng lớn.
+- Sửa lỗi: cửa sổ đọc bài dài mở ra cao hơn màn hình.
+<!-- ảnh: exit-vi.png | Bản mới chờ cài khi thoát, ở cuối cột trái -->
+
 **1.20.0** (29/12/2026)
 - Cập nhật xong, lần mở đầu hiện tóm tắt những thay đổi, gồm cả các bản bạn đã bỏ qua ở giữa.
 - Cửa sổ đọc nội dung tự vừa với độ dài của bài.
@@ -262,6 +274,7 @@ Nút **Cài tự động** và bước cài công cụ trong bộ cài mới th�
 **1.19.0** (29/12/2026)
 - Báo khi S-AITeamwork có bản mới trên GitHub. Bấm **Cập nhật** thì ứng dụng mới tải, kiểm tra file, cài đè rồi tự mở lại.
 - Thêm nút **Kiểm tra bản mới** trong **Cài đặt > Giới thiệu**, và ô tắt thông báo trong **Cài đặt > Chung**.
+<!-- ảnh: update-vi.png | Dòng báo có bản mới và cửa sổ hỏi trước khi cập nhật -->
 
 **1.18.0** (29/12/2026)
 - Thêm nút **Hướng dẫn sử dụng** ở trang **Kết nối tài khoản AI**, để người mới mở lần đầu thấy ngay.
@@ -275,6 +288,7 @@ Nút **Cài tự động** và bước cài công cụ trong bộ cài mới th�
 **1.16.0** (29/12/2026)
 - Chọn ngôn ngữ **Tiếng Việt** hoặc **English** trong **Cài đặt > Chung**. Cả ứng dụng, thông báo và bộ cài đều có hai ngôn ngữ.
 - Phát hành mã nguồn mở theo giấy phép MIT, có trang giới thiệu song ngữ trên GitHub.
+<!-- ảnh: general-vi.png | Chọn ngôn ngữ trong Cài đặt -->
 
 **1.15.0** (29/12/2026)
 - Chế độ **Nhanh** và **Đầy đủ** cũng tự làm tiếp khi hạn mức được đặt lại, kể cả sau khi tắt rồi mở lại ứng dụng.
@@ -282,6 +296,7 @@ Nút **Cài tự động** và bước cài công cụ trong bộ cài mới th�
 - Chia nhóm: chọn sẵn **AI dự phòng** cho từng phần, trưởng nhóm và người rà soát.
 - Cài đặt: phần khởi động và khay hệ thống đưa lên đầu thẻ Chung, thêm lựa chọn **Nằm sẵn dưới khay** khi khởi động cùng Windows.
 - Sửa lỗi: Windows tự mở ứng dụng dưới khay thì các việc đang chờ hạn mức không được làm tiếp cho tới khi bạn mở cửa sổ.
+<!-- ảnh: team-backup-vi.png | AI dự phòng trong bảng phân công -->
 
 **1.14.0** (29/12/2026)
 - Chia nhóm: mọi phần chạy cùng lúc ngay khi bấm **Bắt đầu làm**, chỉ bước ghép và rà soát làm sau cùng. Bỏ mục **Số phần làm cùng lúc** trong Cài đặt.

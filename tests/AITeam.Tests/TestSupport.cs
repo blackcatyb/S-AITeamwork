@@ -103,6 +103,12 @@ internal sealed class FakeDialogs : IDialogs
     public void ShowSettings(BackupListViewModel backups, AppUpdateViewModel update) { }
     public bool HasOpenWindow { get; set; }
     public List<string> Installers { get; } = [];
+    public List<string> OnExit { get; } = [];
+    public void StartInstallerOnExit(string file)
+    {
+        if (InstallerProblem is not null) throw new ToolException(InstallerProblem);
+        OnExit.Add(Path.GetFileName(file));
+    }
     public string? InstallerProblem { get; set; }
     public bool StartInstaller(string file)
     {

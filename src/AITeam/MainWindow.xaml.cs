@@ -18,7 +18,7 @@ public partial class MainWindow : Window
 {
     private readonly MainViewModel _main;
     private readonly TrayIcon _tray;
-    private bool _hidden, _toldHidden, _exiting, _sessionEnding, _started;
+    private bool _hidden, _toldHidden, _exiting, _sessionEnding, _started, _keepUpdate;
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _ageTimer = new() { Interval = TimeSpan.FromMinutes(1) };
 
@@ -113,6 +113,7 @@ public partial class MainWindow : Window
         {
             _exiting = true;
             _main.Close();
+            if (!_keepUpdate) _main.Update.InstallOnExit();
         }
         else e.Cancel = true;
     }
@@ -120,10 +121,11 @@ public partial class MainWindow : Window
     private void Exit() => TryExit();
 
     /// <summary>Tắt hẳn. Trả về false nếu người dùng chọn không tắt vì đang có việc chạy.</summary>
-    public bool TryExit()
+    /// <param name="installUpdate">False thì chưa cài bản mới đang chờ lúc thoát, vì ứng dụng sắp mở lại hoặc bộ cài đã chạy rồi.</param>
+    public bool TryExit(bool installUpdate = true)
     {
         if (!ConfirmExit()) return false;
-        ExitNow();
+        ExitNow(installUpdate);
         return true;
     }
 
@@ -135,15 +137,16 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Lưu lại rồi tắt hẳn, sau khi ConfirmExit đã đồng ý.</summary>
-    public void ExitNow()
+    public void ExitNow(bool installUpdate = true)
     {
+        _keepUpdate = !installUpdate;
         _exiting = _sessionEnding = true; // đã hỏi rồi, không hỏi lại
         Close();
         Application.Current.Shutdown();
     }
 
     /// <summary>Windows đang tắt hoặc đăng xuất: lưu lại rồi thoát, không hỏi và không giữ máy.</summary>
-    public void PrepareForSessionEnd() => _exiting = _sessionEnding = true;
+    public void PrepareForSessionEnd() => _exiting = _sessionEnding = _keepUpdate = true;
 
     // ----- Kéo đổi độ rộng hai cột bên -----
 

@@ -40,6 +40,7 @@
     <!-- Phần lịch sử cập nhật trong hai file này hiện ở lần mở đầu sau khi cập nhật, xem VersionHistory. -->
     <EmbeddedResource Include="..\..\docs\HUONG-DAN.md" LogicalName="HUONG-DAN.md" />
     <EmbeddedResource Include="..\..\docs\USER-GUIDE.md" LogicalName="USER-GUIDE.md" />
+    <EmbeddedResource Include="..\..\docs\images\*.png" LogicalName="images/%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="AITeam.Tests" />
   </ItemGroup>
 

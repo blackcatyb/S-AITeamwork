@@ -25,7 +25,7 @@ It drives the official command-line tools from Anthropic, OpenAI and Google with
 - **Backup and undo.** The app takes a snapshot before AI edits your files. Files removed by an undo go to the Recycle Bin.
 - **Controlled access.** By default AI may only edit files in the project folder. The review step runs in read-only mode. Wider access is opt-in for each project.
 - **Made for everyday use.** Attach files by drag and drop, queue or redirect a request while AI is working, get Windows notifications, run from the system tray, and choose light, dark or pastel themes.
-- **Easy updates.** The app tells you when a new version is out. Click **Update** and it downloads the installer from GitHub, checks it and installs it. Nothing is downloaded without your approval.
+- **Easy updates.** The app tells you when a new version is out. Click **Update** and it downloads the installer from GitHub, checks it and installs it. You can also choose to install when you quit. Nothing is downloaded without your approval.
 - **English and Vietnamese.** Switch in **Settings > General > Language**.
 
 ![Approving the assignments](docs/images/plan-en.png)
@@ -99,7 +99,7 @@ S-AITeamwork biến các tài khoản AI bạn đang có thành một nhóm làm
 - **Sao lưu và hoàn tác.** Ứng dụng sao lưu trước khi AI sửa file. File bị bỏ khi hoàn tác được đưa vào Thùng rác.
 - **Kiểm soát quyền.** Mặc định AI chỉ được sửa file trong thư mục dự án. Bước rà soát được chạy ở chế độ chỉ đọc. Muốn mở rộng quyền thì bạn tự bật cho từng dự án.
 - **Tiện dùng hằng ngày.** Kéo thả file đính kèm, gửi thêm hoặc chuyển hướng khi AI đang làm, thông báo của Windows, chạy nền dưới khay, giao diện sáng, tối hoặc màu pastel.
-- **Cập nhật dễ dàng.** Có bản mới thì ứng dụng báo. Bấm **Cập nhật** thì ứng dụng tải bộ cài từ GitHub, kiểm tra rồi cài. Bạn chưa đồng ý thì không tải gì.
+- **Cập nhật dễ dàng.** Có bản mới thì ứng dụng báo. Bấm **Cập nhật** thì ứng dụng tải bộ cài từ GitHub, kiểm tra rồi cài, hoặc chờ đến lúc bạn thoát mới cài. Bạn chưa đồng ý thì không tải gì.
 - **Tiếng Việt và tiếng Anh.** Đổi trong **Cài đặt > Chung > Ngôn ngữ**.
 
 ![Duyệt bảng phân công](docs/images/plan-vi.png)

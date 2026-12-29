@@ -26,6 +26,9 @@ public interface IDialogs
     /// <summary>Chạy bộ cài đã kiểm tra rồi tắt ứng dụng. Trả về false nếu người dùng chọn không tắt, ném ToolException nếu không chạy được.</summary>
     bool StartInstaller(string file);
 
+    /// <summary>Chạy bộ cài lúc ứng dụng đang thoát, cài xong không mở lại.</summary>
+    void StartInstallerOnExit(string file);
+
     void OpenFolder(string folder);
 
     void OpenWebPage(Uri page);

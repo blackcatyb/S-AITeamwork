@@ -141,11 +141,13 @@ public static class UpdateFile
     public static bool IsInstalled(string executable) => File.Exists(Path.Combine(Path.GetDirectoryName(executable)!, "unins000.exe"));
 
     /// <summary>
-    /// Bản đã cài: cài đè, chỉ hiện thanh tiến độ, xong thì bộ cài mở lại ứng dụng (xem CAPNHAT trong S-AITeamwork.iss).
+    /// Bản đã cài: cài đè, chỉ hiện thanh tiến độ. <paramref name="reopen"/> thì cài xong bộ cài mở lại ứng dụng (xem CAPNHAT trong S-AITeamwork.iss).
     /// Bản chưa cài: mở bộ cài như bình thường để người dùng chọn nơi cài.
     /// </summary>
-    public static IReadOnlyList<string> Arguments(bool installed, string language) =>
-        installed ? ["/SP-", "/SILENT", "/NORESTART", "/CAPNHAT=1", $"/LANG={language}"] : ["/SP-", "/NORESTART", $"/LANG={language}"];
+    public static IReadOnlyList<string> Arguments(bool installed, bool reopen, string language) =>
+        !installed ? ["/SP-", "/NORESTART", $"/LANG={language}"]
+        : reopen ? ["/SP-", "/SILENT", "/NORESTART", "/CAPNHAT=1", $"/LANG={language}"]
+        : ["/SP-", "/SILENT", "/NORESTART", $"/LANG={language}"];
 }
 
 public enum MockUpdate { None, Available, BadFile, Offline }

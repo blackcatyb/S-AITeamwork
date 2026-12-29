@@ -1,8 +1,10 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using AITeam.Services;
 
 namespace AITeam.Views;
@@ -44,10 +46,27 @@ public sealed class MarkdownView : RichTextBox
     {
         MdKind.Code => DrawCode(block),
         MdKind.Table => DrawTable(block),
+        MdKind.Image => DrawImage(block),
         MdKind.Heading => DrawText(block.Text, new Thickness(0, 10, 0, 4), block.Level <= 2 ? 17 : 15, bold: true),
         MdKind.ListItem => DrawItem(block),
         _ => DrawText(block.Text, new Thickness(0, 4, 0, 4))
     };
+
+    private static Block DrawImage(MdBlock block)
+    {
+        using var source = typeof(MarkdownView).Assembly.GetManifestResourceStream("images/" + block.Marker);
+        if (source is null) return DrawText(block.Text, new Thickness(0, 4, 0, 4));
+        var picture = new BitmapImage();
+        picture.BeginInit();
+        picture.CacheOption = BitmapCacheOption.OnLoad;
+        picture.StreamSource = source;
+        picture.EndInit();
+        var image = new Image { Source = picture, MaxWidth = Math.Min(picture.PixelWidth, 600), Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
+        AutomationProperties.SetName(image, block.Text);
+        var frame = new Border { Child = image, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left };
+        frame.SetResourceReference(Border.BorderBrushProperty, "OutlineLine");
+        return new BlockUIContainer(frame) { Margin = new Thickness(4, 8, 0, 8) };
+    }
 
     private static Paragraph DrawText(string text, Thickness margin, double size = 14, bool bold = false)
     {

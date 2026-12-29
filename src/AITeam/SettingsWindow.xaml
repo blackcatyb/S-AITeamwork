@@ -211,14 +211,16 @@
             <TabItem x:Name="AboutTab" Header="{l:T 'Giới thiệu'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                     <StackPanel Margin="12">
-                        <DockPanel Margin="0,0,0,12" LastChildFill="False">
+                        <DockPanel LastChildFill="False">
                             <Image Source="/logo.png" Width="64" Height="64" RenderOptions.BitmapScalingMode="HighQuality"/>
                             <Button DockPanel.Dock="Right" Content="{l:T 'Hướng dẫn'}" Click="OpenGuide" VerticalAlignment="Center"
                                     ToolTip="{l:T 'Mở hướng dẫn sử dụng trên GitHub bằng trình duyệt'}"/>
                             <Button DockPanel.Dock="Right" Content="{l:T 'Kiểm tra bản mới'}" Command="{Binding CheckCommand}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock Text="{Binding Status}" Style="{StaticResource Secondary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0" MaxWidth="250"
-                                       AutomationProperties.LiveSetting="Polite"/>
+                            <Button DockPanel.Dock="Right" Content="{l:T 'Có gì mới'}" Click="ShowHistory" VerticalAlignment="Center" Margin="0,0,8,0"
+                                    ToolTip="{l:T 'Xem lại thay đổi của từng phiên bản, không cần mạng'}"/>
                         </DockPanel>
+                            <TextBlock Text="{Binding Status}" Style="{StaticResource Secondary}" TextWrapping="Wrap" TextAlignment="Right" MinHeight="19" Margin="0,2,0,6"
+                                       AutomationProperties.LiveSetting="Polite"/>
                         <ItemsControl x:Name="AboutList" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

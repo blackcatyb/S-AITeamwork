@@ -2,10 +2,10 @@ using System.Text.RegularExpressions;
 
 namespace AITeam.Services;
 
-public enum MdKind { Paragraph, Heading, ListItem, Code, Table }
+public enum MdKind { Paragraph, Heading, ListItem, Code, Table, Image }
 
 /// <param name="Level">Cấp tiêu đề, hoặc độ thụt của mục danh sách.</param>
-/// <param name="Marker">Dấu đầu mục ("•", "1."), hoặc tên ngôn ngữ của khối code.</param>
+/// <param name="Marker">Dấu đầu mục ("•", "1."), tên ngôn ngữ của khối code, hoặc tên file ảnh có sẵn trong ứng dụng.</param>
 public sealed record MdBlock(MdKind Kind, string Text, int Level = 0, string Marker = "");
 
 public sealed record MdSpan(string Text, bool Bold = false, bool Code = false);
@@ -13,6 +13,9 @@ public sealed record MdSpan(string Text, bool Bold = false, bool Code = false);
 /// <summary>Đọc phần Markdown hay gặp trong câu trả lời của AI. Chỗ không nhận ra thì giữ nguyên chữ.</summary>
 public static partial class Markdown
 {
+    /// <summary>Ảnh nhúng trong ứng dụng. Mọi địa chỉ ảnh khác, trên mạng hay trên máy, đều không được mở vì có thể do AI viết ra.</summary>
+    public const string AppImage = "app:";
+
     public static List<MdBlock> Parse(string text)
     {
         var lines = text.Replace("\r\n", "\n").Split('\n');
@@ -37,6 +40,11 @@ public static partial class Markdown
                 blocks.Add(new MdBlock(MdKind.Code, string.Join('\n', code), Marker: trimmed.Trim('`').Trim())); // chưa có dấu đóng thì vẫn hiện, vì chữ đang về dần
             }
             else if (trimmed.Length == 0) EndParagraph();
+            else if (ImageLine().Match(trimmed) is { Success: true } image)
+            {
+                EndParagraph();
+                blocks.Add(new MdBlock(MdKind.Image, image.Groups[1].Value, Marker: image.Groups[2].Value));
+            }
             else if (HeadingLine().Match(trimmed) is { Success: true } heading)
             {
                 EndParagraph();
@@ -86,6 +94,9 @@ public static partial class Markdown
         if (position < text.Length) spans.Add(new MdSpan(text[position..]));
         return spans;
     }
+
+    [GeneratedRegex(@"^!\[([^\]]*)\]\(" + AppImage + @"([a-z0-9-]+\.png)\)$")]
+    private static partial Regex ImageLine();
 
     [GeneratedRegex(@"^(#{1,6})\s+(.+?)\s*#*$")]
     private static partial Regex HeadingLine();

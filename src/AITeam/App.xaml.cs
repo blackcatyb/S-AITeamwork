@@ -237,7 +237,7 @@ public partial class App : Application
     /// <summary>Mở lại chính mình sau khi bản này đã đóng hẳn, dùng khi đổi nơi lưu dữ liệu.</summary>
     public void Restart()
     {
-        if (MainWindow is not MainWindow window || !window.TryExit()) return;
+        if (MainWindow is not MainWindow window || !window.TryExit(installUpdate: false)) return; // mở lại ngay nên chưa cài bản mới, để lần thoát sau
         var info = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
         foreach (var argument in _arguments.Where(a => !a.Equals(StartupEntry.Argument, StringComparison.OrdinalIgnoreCase))) info.ArgumentList.Add(argument);
         info.ArgumentList.Add("--wait");
@@ -254,11 +254,20 @@ public partial class App : Application
             return true;
         }
         if (MainWindow is not MainWindow window || !window.ConfirmExit()) return false;
+        LaunchInstaller(file, reopen: true);
+        window.ExitNow(installUpdate: false);
+        return true;
+    }
+
+    /// <summary>Chỉ chạy bộ cài. Nơi gọi phải thoát ứng dụng ngay sau đó.</summary>
+    public void LaunchInstaller(string file, bool reopen)
+    {
+        if (Has("--mock")) return;
         _running?.Dispose(); // bộ cài thấy tên này còn thì sẽ nhắc người dùng tự tắt ứng dụng
         try
         {
             var info = new ProcessStartInfo(file) { UseShellExecute = false };
-            foreach (var argument in UpdateFile.Arguments(UpdateFile.IsInstalled(Environment.ProcessPath!), L.IsEnglish ? L.English : L.Vietnamese)) info.ArgumentList.Add(argument);
+            foreach (var argument in UpdateFile.Arguments(UpdateFile.IsInstalled(Environment.ProcessPath!), reopen, L.IsEnglish ? L.English : L.Vietnamese)) info.ArgumentList.Add(argument);
             Process.Start(info)?.Dispose();
         }
         catch (System.ComponentModel.Win32Exception e) // ví dụ phần mềm diệt virus chặn
@@ -266,8 +275,6 @@ public partial class App : Application
             _running = new Mutex(false, RunningName);
             throw new ToolException(T($"Windows không mở được bộ cài: {e.Message}"));
         }
-        window.ExitNow();
-        return true;
     }
 
     private void WaitForPrevious()

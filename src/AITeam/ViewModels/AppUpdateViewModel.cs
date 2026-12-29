@@ -10,8 +10,10 @@ public enum UpdateStep { None, Available, Downloading, Ready }
 /// <param name="isBusy">AI đang làm hoặc đang cài công cụ, lúc đó không được đóng ứng dụng.</param>
 public sealed class AppUpdateViewModel : ObservableObject
 {
-    /// <summary>Lưu lại để mở ứng dụng nhiều lần trong ngày cũng chỉ hỏi GitHub một lần.</summary>
-    private sealed record Saved(DateTimeOffset CheckedAt, AppRelease? Found, string? Told);
+    /// <summary>Lưu lại để mở ứng dụng nhiều lần trong ngày cũng chỉ hỏi GitHub một lần, và không phải tải lại bộ cài đã tải xong.</summary>
+    /// <param name="Ready">Bộ cài của bản Found đã tải xong và đã kiểm tra.</param>
+    /// <param name="OnExit">Người dùng chọn cài lúc thoát ứng dụng.</param>
+    private sealed record Saved(DateTimeOffset CheckedAt, AppRelease? Found, string? Told, bool Ready = false, bool OnExit = false);
 
     private static readonly TimeSpan Every = TimeSpan.FromDays(1), AfterError = TimeSpan.FromHours(1);
 
@@ -38,26 +40,38 @@ public sealed class AppUpdateViewModel : ObservableObject
         UpdateCommand = new RelayCommand(UpdateAsync, () => !_working);
         CancelCommand = new RelayCommand(() => _download?.Cancel());
         CheckCommand = new RelayCommand(CheckNowAsync, () => !_working);
+        ExitCommand = new RelayCommand(() =>
+        {
+            Write(_saved with { OnExit = !_saved.OnExit });
+            Refresh();
+        }, () => !_working && Step == UpdateStep.Ready);
     }
 
     public RelayCommand UpdateCommand { get; }
     public RelayCommand CancelCommand { get; }
     public RelayCommand CheckCommand { get; }
+
+    /// <summary>Chọn hoặc thôi cài lúc thoát ứng dụng.</summary>
+    public RelayCommand ExitCommand { get; }
     public IUpdateSource Source => _source;
 
-    public UpdateStep Step { get => _step; private set { if (Set(ref _step, value)) RaiseAll(); } }
+    public UpdateStep Step { get => _step; private set { if (!Set(ref _step, value)) return; Status = ""; RaiseAll(); } } // câu trả lời của lần kiểm tra trước không còn đúng
     public int Percent { get => _percent; private set { if (Set(ref _percent, value)) Raise(nameof(Text)); } }
 
     /// <summary>Kết quả của lần bấm "Kiểm tra bản mới".</summary>
     public string Status { get => _status; private set => Set(ref _status, value); }
 
-    public bool IsShown => Step != UpdateStep.None && (_settings.NotifyNewVersion || _askedByUser);
+    public bool IsShown => Step is UpdateStep.Downloading or UpdateStep.Ready || Step == UpdateStep.Available && (_settings.NotifyNewVersion || _askedByUser);
+    public bool IsReady => Step == UpdateStep.Ready;
+    public bool WillInstallOnExit => IsReady && _saved.OnExit;
+    public string ExitText => _saved.OnExit ? T("Thôi, để sau") : T("Cài khi thoát");
     public bool IsDownloading => Step == UpdateStep.Downloading;
     public bool CanUpdate => Step is UpdateStep.Available or UpdateStep.Ready;
     public string ButtonText => Step == UpdateStep.Ready ? T("Cài ngay") : T("Cập nhật");
     public string Text => Step switch
     {
         UpdateStep.Downloading => T($"Đang tải bản {_release!.Version}: {Percent}%"),
+        UpdateStep.Ready when _saved.OnExit => T($"Bản {_release!.Version} sẽ được cài khi bạn thoát"),
         UpdateStep.Ready => T($"Đã tải xong bản {_release!.Version}"),
         UpdateStep.Available => T($"Có bản mới {_release!.Version}"),
         _ => ""
@@ -72,12 +86,18 @@ public sealed class AppUpdateViewModel : ObservableObject
         {
             if (!_cleaned)
             {
-                _cleaned = await Task.Run(Clean); // bộ cài của lần cập nhật trước có thể còn đang chạy, phút sau thử lại
                 if (_saved.CheckedAt == DateTimeOffset.MinValue && Read() is { } saved)
                 {
                     _saved = saved;
                     Show(saved.Found);
+                    if (saved.Ready && _release is { } ready && new FileInfo(FileOf(ready)) is { Exists: true } file && file.Length == ready.Size)
+                    {
+                        _cleaned = true;
+                        Step = UpdateStep.Ready; // đã tải ở lần mở trước, trước khi chạy vẫn kiểm tra lại mã
+                        return;
+                    }
                 }
+                _cleaned = await Task.Run(Clean); // bộ cài của lần cập nhật trước có thể còn đang chạy, phút sau thử lại
             }
             var now = _now();
             var age = now - _saved.CheckedAt;
@@ -113,7 +133,7 @@ public sealed class AppUpdateViewModel : ObservableObject
     {
         var release = await _source.LatestAsync();
         Show(release);
-        Write(_saved with { CheckedAt = _now(), Found = _release });
+        Write(_saved with { CheckedAt = _now(), Found = _release, Ready = false, OnExit = false });
     }
 
     private void Show(AppRelease? release)
@@ -138,17 +158,20 @@ public sealed class AppUpdateViewModel : ObservableObject
             var changes = release.Changes(L.IsEnglish);
             var answer = _dialogs.Ask(T($"Cập nhật lên bản {release.Version}"),
                 (changes.Length > 0 ? T($"Có gì mới:\n{changes}\n\n") : "")
-                + T($"Ứng dụng sẽ tải {release.Size / 1_000_000.0:0} MB từ GitHub, kiểm tra file, đóng lại, cài đè rồi mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên.\n\nNếu lúc tải xong AI đang làm việc, ứng dụng sẽ chờ bạn bấm Cài ngay."),
-                T("Cập nhật"), T("Để sau"));
-            if (answer != 0) return;
+                + T($"Ứng dụng sẽ tải {release.Size / 1_000_000.0:0} MB từ GitHub, kiểm tra file, đóng lại, cài đè rồi mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên.\n\nNếu lúc tải xong AI đang làm việc, ứng dụng sẽ chờ bạn bấm Cài ngay. Chọn Cài khi thoát thì ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát."),
+                T("Cập nhật"), T("Cài khi thoát"), T("Để sau"));
+            if (answer is not (0 or 1)) return;
             await DownloadAsync(release);
+            Write(_saved with { Ready = true, OnExit = answer == 1 });
             Step = UpdateStep.Ready;
+            if (answer == 1) return;
             if (!_isBusy() && !_dialogs.HasOpenWindow) await InstallAsync();
             else _dialogs.Notify(T($"Đã tải xong bản {release.Version}. Khi AI làm xong, hãy bấm Cài ngay ở cột trái."));
         }
         catch (OperationCanceledException) { Step = UpdateStep.Available; }
         catch (Exception e) when (e is ToolException or IOException or UnauthorizedAccessException)
         {
+            Write(_saved with { Ready = false, OnExit = false });
             if (_release is not null) Step = UpdateStep.Available;
             if (_dialogs.Ask(T("Chưa cập nhật được"), e.Message, T("Mở trang tải về"), T("Đóng")) == 0) OpenPage();
         }
@@ -178,6 +201,21 @@ public sealed class AppUpdateViewModel : ObservableObject
         var release = _release!;
         using var verified = await Task.Run(() => UpdateFile.OpenVerified(FileOf(release), release));
         _dialogs.StartInstaller(FileOf(release)); // người dùng chọn không tắt thì vẫn còn nút Cài ngay
+    }
+
+    /// <summary>
+    /// Gọi khi ứng dụng đang thoát. Chỉ thử một lần: người dùng hủy bộ cài, hoặc không chạy được, thì lần mở sau vẫn còn nút Cài ngay.
+    /// </summary>
+    public void InstallOnExit()
+    {
+        if (!WillInstallOnExit) return;
+        Write(_saved with { OnExit = false });
+        try
+        {
+            using var verified = UpdateFile.OpenVerified(FileOf(_release!), _release!);
+            _dialogs.StartInstallerOnExit(FileOf(_release!));
+        }
+        catch (Exception e) when (e is ToolException or IOException or UnauthorizedAccessException) { } // đang thoát nên không hỏi gì nữa
     }
 
     private void OpenPage()

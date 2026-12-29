@@ -220,7 +220,11 @@ When the app is in the system tray, click its icon to open it, or right-click an
 3. You can keep working during the download, or click **Cancel**.
 4. After the download, the app compares the file's SHA-256 with the one on GitHub. If they don't match, the file is deleted and nothing is installed.
 5. The app closes, installs the update and opens again. Your projects, chats and settings are kept. If an AI is working, or a window such as Settings is open, the app waits for you to click **Install now**.
-6. The first time the app opens after an update, it shows a summary of the changes, including versions you skipped. This window appears only once. To read it again, open the [Version history](#version-history).
+
+   If you are busy, choose **Install on exit**: the app downloads the update now but installs it only when you quit, and does not reopen afterwards. To change your mind, click **Install now** or **No, later** in the left column. Minimizing to the tray does not count as quitting. If you shut down Windows without quitting the app, the update is not installed that time, and your choice is kept for the next time you quit.
+
+   ![A new version waiting to be installed on exit](images/exit-en.png)
+6. The first time the app opens after an update, it shows a summary of the changes, including versions you skipped. This window appears only once. To read it again, click **What's new** in **Settings > About**. No internet is needed.
 
    ![Summary of changes after an update](images/whats-new-en.png)
 
@@ -278,6 +282,14 @@ The **Install** button and the tool installation step in the installer have only
 
 ## Version history
 
+**1.21.0** (29 Dec 2026)
+- Added a **What's new** button in **Settings > About** to see the changes in each version again, with no internet needed.
+- **Install on exit**: downloads the new version now but installs it only when you quit, without interrupting your work.
+- A downloaded installer is kept when you reopen the app, so it is not downloaded again.
+- The What's new window shows pictures for the main features.
+- Fixed: the reading window opened taller than the screen for long text.
+<!-- ảnh: exit-en.png | A new version waiting to be installed on exit, at the bottom of the left column -->
+
 **1.20.0** (29 Dec 2026)
 - After an update, the first start shows a summary of the changes, including versions you skipped.
 - The reading window now fits the length of its text.
@@ -285,6 +297,7 @@ The **Install** button and the tool installation step in the installer have only
 **1.19.0** (29 Dec 2026)
 - The app tells you when a new version of S-AITeamwork is on GitHub. Click **Update** and it downloads the installer, checks the file, installs it and opens again.
 - Added **Check for updates** in **Settings > About**, and a setting to turn the notices off in **Settings > General**.
+<!-- ảnh: update-en.png | The new version notice and the question before updating -->
 
 **1.18.0** (29 Dec 2026)
 - Added a **User guide** button on the **Connect your AI accounts** page, so first-time users see it right away.
@@ -298,6 +311,7 @@ The **Install** button and the tool installation step in the installer have only
 **1.16.0** (29 Dec 2026)
 - Choose **Tiếng Việt** or **English** in **Settings > General**. The app, its notifications and the installer all support both languages.
 - Released as open source under the MIT License, with a bilingual page on GitHub.
+<!-- ảnh: general-en.png | Choosing the language in Settings -->
 
 **1.15.0** (29 Dec 2026)
 - **Fast** and **Full** modes also continue by themselves when the quota resets, even after closing and reopening the app.
@@ -305,6 +319,7 @@ The **Install** button and the tool installation step in the installer have only
 - Team: choose a **backup AI** in advance for each part, the team lead and the reviewer.
 - Settings: startup and system tray options moved to the top of the General tab, with a new option to stay in the tray when starting with Windows.
 - Fixed: when Windows started the app in the tray, work waiting for quota did not continue until you opened the window.
+<!-- ảnh: team-backup-en.png | A backup AI in the assignment table -->
 
 **1.14.0** (29 Dec 2026)
 - Team: all parts run at once as soon as you click **Start work**; only merging and reviewing come last. Removed the setting for the number of parts running at once.

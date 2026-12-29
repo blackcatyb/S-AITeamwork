@@ -1,4 +1,9 @@
 {
+  "Thôi, để sau": "No, later",
+  "Cài khi thoát": "Install on exit",
+  "Bản {0} sẽ được cài khi bạn thoát": "Version {0} will be installed when you quit",
+  "Có gì mới": "What's new",
+  "Xem lại thay đổi của từng phiên bản, không cần mạng": "See the changes in each version, no internet needed",
   "Bản {0}": "Version {0}",
   "Các bản cũ hơn có trong mục Lịch sử cập nhật của hướng dẫn sử dụng.": "Older versions are listed under Version history in the user guide.",
   "Có gì mới trong S-AITeamwork {0}": "What is new in S-AITeamwork {0}",
@@ -14,7 +19,7 @@
   "Có bản mới {0}. Đóng cửa sổ này rồi bấm Cập nhật ở cột trái.": "Version {0} is available. Close this window, then click Update in the left column.",
   "Cập nhật lên bản {0}": "Update to version {0}",
   "Có gì mới:\n{0}\n\n": "What is new:\n{0}\n\n",
-  "Ứng dụng sẽ tải {0:0} MB từ GitHub, kiểm tra file, đóng lại, cài đè rồi mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên.\n\nNếu lúc tải xong AI đang làm việc, ứng dụng sẽ chờ bạn bấm Cài ngay.": "The app will download {0:0} MB from GitHub, check the file, close, install the update and open again. Your projects, chats and settings are kept.\n\nIf an AI is working when the download finishes, the app waits for you to click Install now.",
+  "Ứng dụng sẽ tải {0:0} MB từ GitHub, kiểm tra file, đóng lại, cài đè rồi mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên.\n\nNếu lúc tải xong AI đang làm việc, ứng dụng sẽ chờ bạn bấm Cài ngay. Chọn Cài khi thoát thì ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát.": "The app will download {0:0} MB from GitHub, check the file, close, install the update and open again. Your projects, chats and settings are kept.\n\nIf an AI is working when the download finishes, the app waits for you to click Install now. With Install on exit, the app downloads now but installs only when you quit.",
   "Để sau": "Later",
   "Đã tải xong bản {0}. Khi AI làm xong, hãy bấm Cài ngay ở cột trái.": "Version {0} is downloaded. When the AI is done, click Install now in the left column.",
   "Mở trang tải về": "Open download page",

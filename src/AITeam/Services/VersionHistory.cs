@@ -3,12 +3,13 @@ using System.Text.RegularExpressions;
 
 namespace AITeam.Services;
 
-/// <param name="Lines">Các gạch đầu dòng, giữ nguyên Markdown.</param>
+/// <param name="Lines">Các gạch đầu dòng, giữ nguyên Markdown. Ảnh minh họa, nếu có, là dòng cuối.</param>
 public sealed record VersionNotes(Version Version, string Date, IReadOnlyList<string> Lines);
 
 /// <summary>
 /// Lịch sử cập nhật, lấy từ chính hai file hướng dẫn trong thư mục docs (được nhúng vào ứng dụng lúc build).
 /// Ra bản mới thì chỉ cần viết ở đó. Mỗi bản có dạng "**1.20.0** (ngày)" rồi tới các dòng "- ".
+/// Chức năng lớn thì thêm một dòng ẩn "&lt;!-- ảnh: ten-file.png | mô tả --&gt;", file nằm trong docs/images. GitHub không hiện dòng này, ứng dụng thì hiện ảnh.
 /// </summary>
 public static partial class VersionHistory
 {
@@ -34,6 +35,7 @@ public static partial class VersionHistory
             if (Title().Match(line) is { Success: true } title)
                 result.Add(new VersionNotes(Version.Parse(title.Groups[1].Value), title.Groups[2].Value, current = []));
             else if (line.StartsWith("- ")) current?.Add(line);
+            else if (Picture().Match(line) is { Success: true } picture) current?.Add($"![{picture.Groups[2].Value}]({Markdown.AppImage}{picture.Groups[1].Value})");
         }
         return result;
     }
@@ -48,9 +50,16 @@ public static partial class VersionHistory
         var before = Version.TryParse(previous, out var old) ? old : null;
         var news = history.Where(v => v.Lines.Count > 0 && (before is null ? v.Version == now : v.Version > before && v.Version <= now)).ToList();
         if (news.Count == 0) return null;
-        var text = string.Join("\n\n", news.Take(Most).Select(v => $"### {T($"Bản {v.Version}")} {v.Date}\n{string.Join('\n', v.Lines)}"));
+        var text = Write(news.Take(Most));
         return news.Count > Most ? text + "\n\n" + T("Các bản cũ hơn có trong mục Lịch sử cập nhật của hướng dẫn sử dụng.") : text;
     }
 
+    /// <summary>Toàn bộ lịch sử, để xem lại bất cứ lúc nào.</summary>
+    public static string All(IReadOnlyList<VersionNotes> history) => Write(history.Where(v => v.Lines.Count > 0));
+
+    private static string Write(IEnumerable<VersionNotes> versions) =>
+        string.Join("\n\n", versions.Select(v => $"### {T($"Bản {v.Version}")} {v.Date}\n{string.Join('\n', v.Lines)}"));
+
+    [GeneratedRegex(@"^<!-- ảnh: ([a-z0-9-]+\.png) \| (.+?) -->$")] private static partial Regex Picture();
     [GeneratedRegex(@"^\*\*(\d+\.\d+\.\d+)\*\*\s*(\([^)]*\))?")] private static partial Regex Title();
 }

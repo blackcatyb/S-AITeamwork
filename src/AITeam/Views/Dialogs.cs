@@ -42,6 +42,8 @@ public sealed class Dialogs(AppPaths paths, AppSettings settings, IReadOnlyList<
 
     public bool StartInstaller(string file) => ((App)Application.Current).StartInstaller(file);
 
+    public void StartInstallerOnExit(string file) => ((App)Application.Current).LaunchInstaller(file, reopen: false);
+
     public void ShowSettings(BackupListViewModel backups, AppUpdateViewModel update)
     {
         var window = new SettingsWindow(paths, settings, tools, location, startup, backups, update) { Owner = Main };
