@@ -95,7 +95,16 @@ internal sealed class FakeDialogs : IDialogs
         return EditingTeam is not null;
     }
     public string? AskText(string title, string label, string value) => Text;
-    public void ShowSettings(BackupListViewModel backups) { }
+    public void ShowSettings(BackupListViewModel backups, AppUpdateViewModel update) { }
+    public bool HasOpenWindow { get; set; }
+    public List<string> Installers { get; } = [];
+    public string? InstallerProblem { get; set; }
+    public bool StartInstaller(string file)
+    {
+        if (InstallerProblem is not null) throw new ToolException(InstallerProblem);
+        Installers.Add($"{Path.GetFileName(file)} {new FileInfo(file).Length}");
+        return true;
+    }
     public void OpenFolder(string folder) { }
     public List<Uri> Pages { get; } = [];
     public void OpenWebPage(Uri page) => Pages.Add(page);

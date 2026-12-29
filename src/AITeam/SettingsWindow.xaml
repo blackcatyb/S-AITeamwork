@@ -41,6 +41,9 @@
                         <TextBlock Text="{l:T 'Đang chờ lượt vẫn bấm Chuyển hướng ngay được. Chế độ Chia nhóm luôn chờ lượt.'}" Style="{StaticResource Secondary}" Margin="0,2,0,0"/>
                         <CheckBox x:Name="Suggests" Content="{l:T 'Gợi ý tin nhắn tiếp theo sau mỗi lần chạy'}" Margin="0,8,0,0"/>
 
+                        <TextBlock Text="{l:T 'Bản mới của ứng dụng'}" FontWeight="SemiBold" Margin="0,24,0,0"/>
+                        <CheckBox x:Name="NewVersion" Content="{l:T 'Báo khi S-AITeamwork có bản mới'}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{l:T 'Mỗi ngày hỏi GitHub một lần, không gửi dữ liệu của bạn. Bấm Cập nhật thì mới tải và cài.'}" Style="{StaticResource Secondary}" Margin="0,2,0,0"/>
 
                         <TextBlock Text="{l:T 'Nơi lưu dữ liệu'}" FontWeight="SemiBold" Margin="0,24,0,0"/>
                         <TextBlock Text="{l:T 'Cài đặt, danh sách dự án, trò chuyện và bản sao lưu. File của dự án vẫn nằm trong thư mục dự án.'}"
@@ -205,13 +208,16 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="{l:T 'Giới thiệu'}">
+            <TabItem x:Name="AboutTab" Header="{l:T 'Giới thiệu'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                     <StackPanel Margin="12">
                         <DockPanel Margin="0,0,0,12" LastChildFill="False">
                             <Image Source="/logo.png" Width="64" Height="64" RenderOptions.BitmapScalingMode="HighQuality"/>
                             <Button DockPanel.Dock="Right" Content="{l:T 'Hướng dẫn'}" Click="OpenGuide" VerticalAlignment="Center"
                                     ToolTip="{l:T 'Mở hướng dẫn sử dụng trên GitHub bằng trình duyệt'}"/>
+                            <Button DockPanel.Dock="Right" Content="{l:T 'Kiểm tra bản mới'}" Command="{Binding CheckCommand}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding Status}" Style="{StaticResource Secondary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0" MaxWidth="250"
+                                       AutomationProperties.LiveSetting="Polite"/>
                         </DockPanel>
                         <ItemsControl x:Name="AboutList" Focusable="False">
                             <ItemsControl.ItemTemplate>

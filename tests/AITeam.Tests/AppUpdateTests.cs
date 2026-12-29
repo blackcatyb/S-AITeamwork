@@ -1,0 +1,327 @@
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using AITeam.Models;
+using AITeam.Services;
+using AITeam.ViewModels;
+
+namespace AITeam.Tests;
+
+/// <summary>Cập nhật chính ứng dụng từ GitHub. Không bài nào dùng mạng thật.</summary>
+public sealed class AppUpdateTests
+{
+    private static readonly byte[] Setup = [.. Enumerable.Range(0, 300_000).Select(i => (byte)(i * 7))];
+    private static readonly string SetupHash = Convert.ToHexString(SHA256.HashData(Setup)).ToLowerInvariant();
+
+    private static string Json(string tag = "v2.0.0", string name = "S-AITeamwork-Setup-2.0.0.exe", string? digest = null, string state = "uploaded",
+        string repository = "blackcatyb/S-AITeamwork", string flags = "\"draft\":false,\"prerelease\":false") =>
+        $$"""{"tag_name":"{{tag}}",{{flags}},"body":"## English\r\n\r\n- New **thing**\r\n\r\n**Install:** x\r\n\r\n## Tiếng Việt\r\n\r\n- Thứ **mới**\r\n- `Hai`\r\n\r\n---\r\n\r\n- không lấy","assets":[{"name":"khac.zip","size":5},{"name":"{{name}}","size":{{Setup.Length}},"state":"{{state}}","digest":"{{digest ?? "sha256:" + SetupHash}}","browser_download_url":"https://github.com/{{repository}}/releases/download/{{tag}}/{{name}}"}]}""";
+
+    private sealed class Server(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
+    {
+        public List<HttpRequestMessage> Requests { get; } = [];
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+        {
+            Requests.Add(request);
+            return Task.FromResult(answer(request));
+        }
+    }
+
+    // ----- Đọc trang phát hành -----
+
+    [Fact]
+    public void Doc_dung_ban_phat_hanh_va_noi_dung_theo_ngon_ngu()
+    {
+        var release = GitHubUpdates.Parse(Json())!;
+        Assert.Equal(("2.0.0", (long)Setup.Length, SetupHash), (release.Version, release.Size, release.Sha256));
+        Assert.Equal("• Thứ mới\n• Hai", release.Changes(english: false));
+        Assert.Equal("• New thing", release.Changes(english: true));
+    }
+
+    [Theory]
+    [InlineData("1.18.0", true)]
+    [InlineData("1.9.9", true)]
+    [InlineData("2.0.0", false)]
+    [InlineData("10.0.0", false)]
+    [InlineData("Không rõ", false)]
+    public void So_sanh_phien_ban_theo_so(string current, bool newer) => Assert.Equal(newer, GitHubUpdates.Parse(Json())!.IsNewerThan(current));
+
+    [Fact]
+    public void Bo_qua_ban_phat_hanh_khong_dang_tin()
+    {
+        string[] bad =
+        [
+            "", "không phải json", "[]", "{}", "{\"tag_name\":\"v2.0.0\"}",
+            Json(tag: "2.0.0"), Json(tag: "v2.0.0/../x"), Json(name: "khac.exe"), Json(state: "starter"),
+            Json(digest: ""), Json(digest: "sha256:12"), Json(digest: "md5:" + SetupHash),
+            Json(repository: "nguoi-khac/S-AITeamwork"),
+            Json(flags: "\"draft\":true"), Json(flags: "\"prerelease\":true")
+        ];
+        Assert.All(bad, json => Assert.Null(GitHubUpdates.Parse(json)));
+    }
+
+    [Fact]
+    public async Task Chi_hoi_GitHub_so_phien_ban_khong_gui_gi_them()
+    {
+        var server = new Server(_ => new(HttpStatusCode.OK) { Content = new StringContent(Json()) });
+        Assert.NotNull(await new GitHubUpdates(server).LatestAsync());
+        var request = Assert.Single(server.Requests);
+        Assert.Equal((HttpMethod.Get, "https://api.github.com/repos/blackcatyb/S-AITeamwork/releases/latest"), (request.Method, request.RequestUri!.AbsoluteUri));
+        Assert.Equal("S-AITeamwork", request.Headers.UserAgent.ToString());
+        Assert.Null(request.Headers.Authorization);
+        Assert.Null(request.Content);
+    }
+
+    [Fact]
+    public async Task Loi_mang_thi_bao_ro_con_chua_co_ban_nao_thi_khong_phai_loi()
+    {
+        Assert.Null(await new GitHubUpdates(new Server(_ => new(HttpStatusCode.NotFound))).LatestAsync());
+        Assert.Contains("403", (await Assert.ThrowsAsync<ToolException>(() => new GitHubUpdates(new Server(_ => new(HttpStatusCode.Forbidden))).LatestAsync())).Message);
+        Assert.Contains("Không kết nối", (await Assert.ThrowsAsync<ToolException>(() => new GitHubUpdates(new Server(_ => throw new HttpRequestException())).LatestAsync())).Message);
+    }
+
+    // ----- Tải và kiểm tra file -----
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)] // sai một byte
+    [InlineData(2, false)] // thiếu
+    [InlineData(3, false)] // thừa
+    public async Task Chi_nhan_file_dung_tung_byte(int change, bool good)
+    {
+        using var temp = new TempFolder();
+        byte[] sent = change switch { 1 => [9, .. Setup[1..]], 2 => Setup[..^1], 3 => [.. Setup, 0], _ => Setup };
+        var release = GitHubUpdates.Parse(Json())!;
+        var file = Path.Combine(temp.Sub("tải"), release.FileName);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        await new GitHubUpdates(new Server(_ => new(HttpStatusCode.OK) { Content = new ByteArrayContent(sent) }))
+            .DownloadAsync(release, file, new Progress<long>(), CancellationToken.None);
+        if (!good)
+        {
+            Assert.Throws<ToolException>(() => UpdateFile.OpenVerified(file, release));
+            Assert.False(File.Exists(file));
+            return;
+        }
+        using var verified = UpdateFile.OpenVerified(file, release);
+        Assert.Throws<IOException>(() => File.WriteAllText(file, "đổi sau khi kiểm tra")); // không ai sửa được trước khi chạy
+    }
+
+    [Fact]
+    public void Tham_so_bo_cai_khop_voi_file_iss()
+    {
+        Assert.Contains("/SILENT", UpdateFile.Arguments(true, "vi"));
+        Assert.Contains("/CAPNHAT=1", UpdateFile.Arguments(true, "vi"));
+        Assert.Contains("/LANG=en", UpdateFile.Arguments(true, "en"));
+        Assert.DoesNotContain("/SILENT", UpdateFile.Arguments(false, "vi"));
+        var script = File.ReadAllText(Path.Combine(Here(), "..", "..", "cai-dat", "S-AITeamwork.iss"));
+        Assert.Contains("{param:CAPNHAT|0}", script);
+        Assert.Contains("OutputBaseFilename={#Name}-Setup-{#Version}", script);
+    }
+
+    private static string Here([CallerFilePath] string file = "") => Path.GetDirectoryName(file)!;
+
+    // ----- Nút Cập nhật -----
+
+    private sealed class Counted(MockUpdates source) : IUpdateSource
+    {
+        public int Checks { get; private set; }
+        public Task<AppRelease?> LatestAsync(CancellationToken cancel = default) { Checks++; return source.LatestAsync(cancel); }
+        public Task DownloadAsync(AppRelease release, string file, IProgress<long> progress, CancellationToken cancel) => source.DownloadAsync(release, file, progress, cancel);
+    }
+
+    private sealed class Case : IDisposable
+    {
+        private readonly TempFolder _temp = new();
+        public MockUpdates Source { get; } = new() { Scenario = MockUpdate.Available, Step = TimeSpan.FromMilliseconds(5) };
+        public Counted Counter { get; }
+        public FakeDialogs Dialogs { get; } = new();
+        public AppSettings Settings { get; } = new();
+        public AppPaths Paths { get; }
+        public DateTimeOffset Now { get; set; } = new(2026, 12, 29, 8, 0, 0, TimeSpan.Zero);
+        public bool Busy { get; set; }
+
+        public Case() => (Paths, Counter) = (new AppPaths(_temp.Sub("dữ liệu")), new Counted(Source));
+        public AppUpdateViewModel Open(string current = "1.0.0") => new(Paths, Settings, Counter, Dialogs, () => Busy, current, () => Now);
+        public void Dispose() => _temp.Dispose();
+    }
+
+    private static async Task Until(Func<bool> done)
+    {
+        for (var i = 0; i < 1000 && !done(); i++) await Task.Delay(10);
+        Assert.True(done());
+    }
+
+    private static Task Idle(AppUpdateViewModel update) => Until(() => update.CheckCommand.CanExecute(null));
+
+    private static Task Click(AppUpdateViewModel update)
+    {
+        update.UpdateCommand.Execute(null);
+        return Idle(update);
+    }
+
+    [Fact]
+    public Task Bao_ban_moi_nhung_khong_tai_khi_chua_dong_y() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        var update = one.Open();
+        Assert.False(update.IsShown);
+        await update.TickAsync();
+        Assert.True(update is { IsShown: true, CanUpdate: true });
+        Assert.Contains("99.0.0", update.Text);
+        Assert.Single(one.Dialogs.Notified);
+        Assert.False(Directory.Exists(one.Paths.Updates));
+
+        one.Dialogs.Answer = 1; // Để sau
+        await Click(update);
+        Assert.Contains("Chức năng mới của bản giả lập", Assert.Single(one.Dialogs.Messages));
+        Assert.False(Directory.Exists(one.Paths.Updates));
+        Assert.Empty(one.Dialogs.Installers);
+        Assert.True(update.CanUpdate);
+    });
+
+    [Fact]
+    public Task Dong_y_thi_tai_kiem_tra_roi_cai() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        var update = one.Open();
+        await update.TickAsync();
+        await Click(update);
+        Assert.Equal(["S-AITeamwork-Setup-99.0.0.exe 1048576"], one.Dialogs.Installers);
+    });
+
+    [Fact]
+    public Task File_hong_thi_xoa_va_khong_cai() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        one.Source.Scenario = MockUpdate.BadFile;
+        var update = one.Open();
+        await update.TickAsync();
+        await Click(update);
+        Assert.Empty(one.Dialogs.Installers);
+        Assert.Empty(Directory.GetFiles(one.Paths.Updates));
+        Assert.Contains("Chưa cập nhật được", one.Dialogs.Asked);
+        Assert.Equal(AboutInfo.Releases, Assert.Single(one.Dialogs.Pages)); // trả lời 0 là Mở trang tải về
+        Assert.Equal(UpdateStep.Available, update.Step);
+    });
+
+    [Theory]
+    [InlineData(true)]  // AI đang làm
+    [InlineData(false)] // đang mở Cài đặt
+    public Task Dang_ban_thi_cho_bam_Cai_ngay(bool ai) => Ui.Run(async () =>
+    {
+        using var one = new Case { Busy = ai };
+        one.Dialogs.HasOpenWindow = !ai;
+        var update = one.Open();
+        await update.TickAsync();
+        await Click(update);
+        Assert.Empty(one.Dialogs.Installers);
+        Assert.Equal((UpdateStep.Ready, "Cài ngay"), (update.Step, update.ButtonText));
+        one.Now += TimeSpan.FromDays(2);
+        await update.TickAsync(); // không được dọn mất file đã tải
+        await Click(update);
+        Assert.Single(one.Dialogs.Installers);
+        Assert.Single(one.Dialogs.Asked);
+    });
+
+    [Fact]
+    public Task File_bi_doi_sau_khi_tai_thi_khong_chay() => Ui.Run(async () =>
+    {
+        using var one = new Case { Busy = true };
+        var update = one.Open();
+        await update.TickAsync();
+        await Click(update);
+        File.WriteAllText(Path.Combine(one.Paths.Updates, "S-AITeamwork-Setup-99.0.0.exe"), "khác");
+        await Click(update);
+        Assert.Empty(one.Dialogs.Installers);
+        Assert.Contains("Chưa cập nhật được", one.Dialogs.Asked);
+    });
+
+    [Fact]
+    public Task Huy_khi_dang_tai_thi_ve_nhu_cu() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        var update = one.Open();
+        await update.TickAsync();
+        update.UpdateCommand.Execute(null);
+        await Until(() => update.IsDownloading);
+        update.CancelCommand.Execute(null);
+        await Idle(update);
+        Assert.Equal(UpdateStep.Available, update.Step);
+        Assert.Empty(one.Dialogs.Installers);
+        Assert.Single(one.Dialogs.Asked); // hủy không phải là lỗi
+    });
+
+    [Fact]
+    public Task Khong_chay_duoc_bo_cai_thi_bao_va_van_thu_lai_duoc() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        one.Dialogs.InstallerProblem = "bị chặn";
+        one.Dialogs.Answers["Chưa cập nhật được"] = 1;
+        var update = one.Open();
+        await update.TickAsync();
+        await Click(update);
+        Assert.Contains("bị chặn", one.Dialogs.Messages);
+        Assert.True(update.CanUpdate);
+        one.Dialogs.InstallerProblem = null;
+        await Click(update);
+        Assert.Single(one.Dialogs.Installers);
+    });
+
+    [Fact]
+    public Task Moi_ngay_chi_hoi_mot_lan_ke_ca_khi_mo_lai() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        var update = one.Open();
+        await update.TickAsync();
+        await update.TickAsync();
+        update = one.Open();
+        await update.TickAsync();
+        Assert.Equal(1, one.Counter.Checks);
+        Assert.True(update.IsShown); // mở lại vẫn nhớ có bản mới
+        Assert.Single(one.Dialogs.Notified);
+        one.Now += TimeSpan.FromHours(25);
+        await update.TickAsync();
+        Assert.Equal(2, one.Counter.Checks);
+        Assert.Single(one.Dialogs.Notified); // mỗi bản chỉ báo một lần
+
+        update = one.Open("99.0.0"); // đã cập nhật xong
+        await update.TickAsync();
+        Assert.False(update.IsShown);
+    });
+
+    [Fact]
+    public Task Mat_mang_thi_im_lang_va_mot_gio_sau_moi_thu_lai() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        one.Source.Scenario = MockUpdate.Offline;
+        var update = one.Open();
+        await update.TickAsync();
+        await update.TickAsync();
+        Assert.Equal(1, one.Counter.Checks);
+        Assert.Empty(one.Dialogs.Asked);
+        one.Now += TimeSpan.FromMinutes(61);
+        await update.TickAsync();
+        Assert.Equal(2, one.Counter.Checks);
+    });
+
+    [Fact]
+    public Task Tat_thong_bao_thi_khong_hoi_GitHub_nhung_van_tu_bam_kiem_tra_duoc() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        one.Settings.NotifyNewVersion = false;
+        var update = one.Open();
+        await update.TickAsync();
+        Assert.Equal((0, false), (one.Counter.Checks, update.IsShown));
+        update.CheckCommand.Execute(null);
+        await Idle(update);
+        Assert.Equal((1, true), (one.Counter.Checks, update.IsShown));
+        Assert.Contains("99.0.0", update.Status);
+        one.Source.Scenario = MockUpdate.None;
+        update.CheckCommand.Execute(null);
+        await Idle(update);
+        Assert.Equal("Bạn đang dùng bản mới nhất.", update.Status);
+        Assert.False(update.IsShown);
+    });
+}

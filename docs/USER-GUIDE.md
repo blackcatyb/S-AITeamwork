@@ -29,7 +29,8 @@ A Windows app that hands work to Claude, ChatGPT (Codex) and Google Antigravity.
 
 - **Install:** download `S-AITeamwork-Setup-<version>.exe` from [Releases](../../../releases/latest) (about 181 MB) and run it. Then open the app from the Start menu or the desktop shortcut. You don't need administrator rights, and you can choose the install folder.
 - **One installer for everything:** the installer has a separate checkbox for **Claude**, **ChatGPT** and **Antigravity**, all selected at first. Clear the ones you don't need. Tools already on your PC are skipped. **ChatGPT is included in the installer**, so nothing is downloaded for it (it takes about 600 MB once installed). The official Claude and Antigravity builds are downloaded during setup (internet required, several hundred MB each), because Google does not allow redistribution and Claude has its own terms. The installer remembers your choices for the next upgrade. After setup, all that is left is signing in. If you cancel or lose the connection, the app is still installed and you can add the tools later from inside it.
-- **Upgrade:** run the new installer. There is no need to remove the old version. If the app is open, the installer asks you to close it first.
+- **Upgrade from inside the app** (version 1.19.0 and later): when a new version is out, a notice appears at the bottom of the left column. See [Update the app](#update-the-app).
+- **Upgrade by hand:** run the new installer. There is no need to remove the old version. If the app is open, the installer asks you to close it first. If you have version 1.18.0 or older, you need to do this once.
 - **Uninstall:** open **Windows Settings > Apps** and choose S-AITeamwork. Your projects, chats and backups are kept.
 - **Use without installing:** if you [build it yourself](#build-it-yourself), double-click `publish\S-AITeamwork.exe`. You can copy this single file anywhere.
 - You don't need to install .NET, because the `.exe` contains everything it needs (about 150 MB). Windows 10 version 1809 or later, 64-bit, is required.
@@ -195,12 +196,12 @@ To sign out, click **Signed in ▾** on the card. This also signs that command-l
   - **Language**: **Tiếng Việt** or **English**. After you change it, the app asks to restart, because the new language applies only after a restart. With English selected, the AIs are also told to answer in English. The installer has both languages too, and the app starts with the one you chose during the first installation.
   - **Start with Windows**, and **Stay in the tray without showing a window** to start quietly. In the tray, the app still checks your accounts and continues unfinished work.
   - **Minimize button hides the app in the tray**, and **Close button keeps the app running in the tray**.
-  - Wait or redirect when you send a message while AI is working, suggested next messages, and the data location.
+  - Wait or redirect when you send a message while AI is working, suggested next messages, notices about new versions, and the data location.
   - Starting with Windows, minimizing to the tray and running in the background are off by default.
 - **Appearance**: choose **Follow Windows**, **Light** or **Dark**, and a color theme: Default, Lavender, Rose, Peach, Sky blue, Buttercream, Mint, or **Custom** with three colors of your own. Click to preview; the change is kept only when you click **Save**. Text and border colors are calculated to stay readable. Stop is always red and Undo is always orange.
 - **AI tools**: the path of each tool, the time limit for each step, running without plan approval, the number of fix rounds (0 to 3), continuing after a quota reset, and Windows notifications (the last two are on by default).
 - **Backup**: the backup size of each project, and removal of backups you don't need.
-- **About**: version, developer, contact, features and system requirements. Click **Guide** to open this page in your browser, in the app's current language (internet required).
+- **About**: version, developer, contact, features and system requirements. Click **Check for updates** to ask GitHub right away. Click **Guide** to open this page in your browser, in the app's current language (internet required).
 
 ![General tab with the language choice](images/general-en.png)
 
@@ -209,6 +210,19 @@ To sign out, click **Signed in ▾** on the card. This also signs that command-l
 ![About tab with the Guide button](images/about-en.png)
 
 When the app is in the system tray, click its icon to open it, or right-click and choose **Quit** to close it completely.
+
+## Update the app
+
+![The new version notice at the bottom of the left column](images/update-en.png)
+
+1. Once a day, the app asks GitHub whether there is a new version. If there is one, a notice appears at the bottom of the left column. To check right away, click **Check for updates** in **Settings > About**.
+2. Click **Update**. The app shows what is new and the download size (about 190 MB). Nothing is downloaded until you agree.
+3. You can keep working during the download, or click **Cancel**.
+4. After the download, the app compares the file's SHA-256 with the one on GitHub. If they don't match, the file is deleted and nothing is installed.
+5. The app closes, installs the update and opens again. Your projects, chats and settings are kept. If an AI is working, or a window such as Settings is open, the app waits for you to click **Install now**.
+
+- To stop the notices, clear **Tell me when a new version of S-AITeamwork is available** in **Settings > General**. The app then no longer asks GitHub by itself.
+- If you use a separate copy of `S-AITeamwork.exe` that was not installed, the app opens the normal installer so you can choose the folder. The old file stays where it is; use the new shortcut from then on.
 
 ## Troubleshooting
 
@@ -229,6 +243,7 @@ When the app is in the system tray, click its icon to open it, or right-click an
 | "Folder not found" | Click **Locate** if you renamed or moved the folder. |
 | The model list is out of date | Edit `models.json` in the data location (**Settings > Open this folder**), then reopen the app. |
 | No new window appears when you open the app | The app opens only one window. Look for the flashing window on the taskbar, or the icon in the system tray. |
+| **Update** says it failed | Check your internet connection and try again, or click **Open download page** to get the installer with your browser. The version you have keeps working. |
 | Antivirus warning | See [Antivirus software](#antivirus-software). |
 
 ## Data and privacy
@@ -237,11 +252,12 @@ When the app is in the system tray, click its icon to open it, or right-click an
 - The first time version 1.1 or later opens, old data in `%LOCALAPPDATA%\AITeam` is copied to the new place. The app asks before moving the old copy to the Recycle Bin.
 - The data location, the language and the start-with-Windows entry are kept in your own part of the registry (HKCU). Windows still uses its temporary folder to unpack a few Microsoft libraries when the `.exe` opens.
 - The app leaves none of its own files in your project folder, does not read sign-in tokens, and sends no statistics.
+- To look for a new version, the app only reads the public release page on GitHub and sends none of your data. GitHub still sees your IP address, as with any web page. You can turn this off in **Settings > General**.
 - What you type and the files in the project are sent to the AI providers you choose. Don't keep passwords or private keys in the project folder.
 
 ## Antivirus software
 
-- The `.exe` is not compressed or obfuscated, needs no administrator rights, and carries its full name and version. The app does not download `.exe` files itself; AI tools are installed by Microsoft's winget. Only when a PC has no winget and you agree does the provider's install command run in PowerShell, and your antivirus may ask about that step.
+- The `.exe` is not compressed or obfuscated, needs no administrator rights, and carries its full name and version. AI tools are installed by Microsoft's winget. The only `.exe` the app downloads is its own installer from GitHub, when you click **Update**, and it checks the SHA-256 before running it. This detects a file that was damaged or changed on the way, but it does not replace a code signature. Only when a PC has no winget and you agree does the provider's install command run in PowerShell, and your antivirus may ask about that step.
 - The `.exe` and the installer are **not code-signed yet**, so Windows SmartScreen, Avast, BKAV or Kaspersky may warn about them or block them the first time. A code-signing certificate would help the most.
 - If you get a false alarm, send the file to the antivirus vendor so they can clear it. Don't turn off your antivirus.
 
@@ -255,9 +271,13 @@ These features from version 1.13.0 have **not been tried with real AI**: redirec
 
 Also not tried with real AI: the fix round after a review, clicking Stop partway, answers in English, and in Team mode creating images, the team lead having to edit files while merging, changing the shared conventions, handing work to another AI, the backup AI, and running 3 or more parts at once. The same goes for continuing after a quota reset in all three modes. These have only been tried in simulation.
 
-The **Install** button and the tool installation step in the installer have only been tried in simulation, although reading the MB count and canceling a download were tried with a real winget package. The steps for PCs without winget have also only been tried in simulation. Checking for new versions was tried with real winget, while the **Update** button has only been tried in simulation.
+The **Install** button and the tool installation step in the installer have only been tried in simulation, although reading the MB count and canceling a download were tried with a real winget package. The steps for PCs without winget have also only been tried in simulation. Checking for new versions of the AI tools was tried with real winget, while the **Update** button on the tool cards has only been tried in simulation.
 
 ## Version history
+
+**1.19.0** (29 Dec 2026)
+- The app tells you when a new version of S-AITeamwork is on GitHub. Click **Update** and it downloads the installer, checks the file, installs it and opens again.
+- Added **Check for updates** in **Settings > About**, and a setting to turn the notices off in **Settings > General**.
 
 **1.18.0** (29 Dec 2026)
 - Added a **User guide** button on the **Connect your AI accounts** page, so first-time users see it right away.

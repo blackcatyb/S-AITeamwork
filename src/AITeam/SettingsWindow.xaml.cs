@@ -21,7 +21,7 @@ public partial class SettingsWindow : Window
     private string? _newFolder;
 
     /// <param name="location">Null khi nơi lưu bị cố định (giả lập, thử nghiệm), lúc đó không cho đổi.</param>
-    public SettingsWindow(AppPaths paths, AppSettings settings, IEnumerable<IAiTool> tools, DataLocation? location, StartupEntry? startup, BackupListViewModel backups)
+    public SettingsWindow(AppPaths paths, AppSettings settings, IEnumerable<IAiTool> tools, DataLocation? location, StartupEntry? startup, BackupListViewModel backups, AppUpdateViewModel update)
     {
         _location = location;
         _startup = startup;
@@ -29,6 +29,8 @@ public partial class SettingsWindow : Window
         _settings = settings;
         InitializeComponent();
         BackupTab.DataContext = backups;
+        AboutTab.DataContext = update;
+        NewVersion.IsChecked = settings.NotifyNewVersion;
         ThemeTab.DataContext = _themes = new ThemePickerViewModel(settings, WindowFrame.UseTheme);
         Minutes.Text = settings.StepTimeoutMinutes.ToString();
         Rounds.Text = settings.FixRounds.ToString();
@@ -147,6 +149,7 @@ public partial class SettingsWindow : Window
         _settings.FixRounds = rounds;
         _settings.AutoResume = AutoResume.IsChecked == true;
         _settings.NotifyQuota = NotifyQuota.IsChecked == true;
+        _settings.NotifyNewVersion = NewVersion.IsChecked == true;
         _settings.StartInTray = InTray.IsChecked == true;
         _settings.AutoRunPlan = AutoRun.IsChecked == true;
         _settings.FollowUp = Steers.IsChecked == true ? FollowUp.Steer : FollowUp.Queue;

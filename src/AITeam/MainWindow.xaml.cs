@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using AITeam.Models;
+using AITeam.Services;
 using AITeam.Tools;
 using AITeam.ViewModels;
 using AITeam.Views;
@@ -32,7 +33,11 @@ public partial class MainWindow : Window
         main.FocusInput += () => Dispatcher.BeginInvoke(DispatcherPriority.Input, Chat.FocusInput);
 
         _saveTimer.Tick += (_, _) => main.SaveDrafts();
-        _ageTimer.Tick += (_, _) => main.RefreshAges();
+        _ageTimer.Tick += async (_, _) =>
+        {
+            main.RefreshAges();
+            await main.Update.TickAsync();
+        };
         ContentRendered += async (_, _) => await BeginAsync();
         _tray = new TrayIcon(main.WindowTitle, ShowFromTray, Exit, UpdateTray);
         UpdateTray();
@@ -114,12 +119,24 @@ public partial class MainWindow : Window
     /// <summary>Tắt hẳn. Trả về false nếu người dùng chọn không tắt vì đang có việc chạy.</summary>
     public bool TryExit()
     {
+        if (!ConfirmExit()) return false;
+        ExitNow();
+        return true;
+    }
+
+    /// <summary>Hỏi lại nếu đang có việc chạy.</summary>
+    public bool ConfirmExit()
+    {
         if (_main.Runs.IsBusy || _main.Tools.Any(t => t.IsInstalling)) ShowFromTray(); // để thấy câu hỏi xác nhận
-        if (!_main.CanClose()) return false;
+        return _main.CanClose();
+    }
+
+    /// <summary>Lưu lại rồi tắt hẳn, sau khi ConfirmExit đã đồng ý.</summary>
+    public void ExitNow()
+    {
         _exiting = _sessionEnding = true; // đã hỏi rồi, không hỏi lại
         Close();
         Application.Current.Shutdown();
-        return true;
     }
 
     /// <summary>Windows đang tắt hoặc đăng xuất: lưu lại rồi thoát, không hỏi và không giữ máy.</summary>
@@ -224,8 +241,31 @@ public partial class MainWindow : Window
             }
             menu.Items.Add(parent);
         }
+        if (_main.Update.Source is MockUpdates updates)
+        {
+            var parent = new MenuItem { Header = "S-AITeamwork" };
+            foreach (var scenario in Enum.GetValues<MockUpdate>())
+            {
+                var item = new MenuItem { Header = ScenarioName(scenario), IsChecked = updates.Scenario == scenario };
+                item.Click += (_, _) =>
+                {
+                    updates.Scenario = scenario;
+                    if (_main.Update.CheckCommand.CanExecute(null)) _main.Update.CheckCommand.Execute(null);
+                };
+                parent.Items.Add(item);
+            }
+            menu.Items.Add(parent);
+        }
         menu.IsOpen = true;
     }
+
+    private static string ScenarioName(MockUpdate scenario) => scenario switch
+    {
+        MockUpdate.None => T("Không có bản mới"),
+        MockUpdate.Available => T("Có bản mới"),
+        MockUpdate.BadFile => T("Có bản mới, file tải về bị hỏng"),
+        _ => T("Không có mạng")
+    };
 
     private static string ScenarioName(MockScenario scenario) => scenario switch
     {

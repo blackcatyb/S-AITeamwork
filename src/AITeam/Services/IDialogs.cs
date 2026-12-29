@@ -18,7 +18,13 @@ public interface IDialogs
 
     string? AskText(string title, string label, string value);
 
-    void ShowSettings(BackupListViewModel backups);
+    void ShowSettings(BackupListViewModel backups, AppUpdateViewModel update);
+
+    /// <summary>Có cửa sổ phụ đang mở, ví dụ Cài đặt, nên chưa nên đóng ứng dụng.</summary>
+    bool HasOpenWindow { get; }
+
+    /// <summary>Chạy bộ cài đã kiểm tra rồi tắt ứng dụng. Trả về false nếu người dùng chọn không tắt, ném ToolException nếu không chạy được.</summary>
+    bool StartInstaller(string file);
 
     void OpenFolder(string folder);
 

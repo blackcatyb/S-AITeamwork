@@ -19,6 +19,7 @@ namespace AITeam;
 public partial class App : Application
 {
     private const int AnyProcess = -1;
+    private const string RunningName = "S-AITeamwork-dang-chay";
 
     private string[] _arguments = [];
     private Mutex? _single;
@@ -73,7 +74,7 @@ public partial class App : Application
             return;
         }
 
-        _running = new Mutex(false, "S-AITeamwork-dang-chay"); // bộ cài nhìn tên này để biết ứng dụng còn mở
+        _running = new Mutex(false, RunningName); // bộ cài nhìn tên này để biết ứng dụng còn mở
         WindowFrame.Register();
         var root = fixedRoot ?? (mock ? Path.Combine(location!.Current, "gia-lap") : await PrepareDataAsync(location!));
         if (root is null)
@@ -104,7 +105,8 @@ public partial class App : Application
         startup?.Repair();
         var dialogs = new Dialogs(paths, settings, tools, mock ? null : location, startup);
         var login = new LoginService(dialogs.OpenWebPage) { Timeout = mock ? TimeSpan.FromSeconds(10) : TimeSpan.FromMinutes(5) };
-        var main = new MainViewModel(paths, settings, new ProjectStore(paths), catalog, tools, login, new QuotaService(paths), dialogs, mock);
+        var main = new MainViewModel(paths, settings, new ProjectStore(paths), catalog, tools, login, new QuotaService(paths), dialogs, mock,
+            updates: mock ? null : new GitHubUpdates());
 
         var window = new MainWindow(main);
         MainWindow = window;
@@ -241,6 +243,31 @@ public partial class App : Application
         info.ArgumentList.Add("--wait");
         info.ArgumentList.Add(Environment.ProcessId.ToString());
         Process.Start(info)?.Dispose();
+    }
+
+    /// <summary>Chạy bộ cài của bản mới rồi tắt. Phải chạy được bộ cài đã rồi mới tắt, để lỗi còn báo được cho người dùng.</summary>
+    public bool StartInstaller(string file)
+    {
+        if (Has("--mock"))
+        {
+            MessageDialog.Show(MainWindow, T("Giả lập"), T("Bản thật sẽ đóng ứng dụng, cài bản mới rồi tự mở lại ở bước này."), T("Đã hiểu"));
+            return true;
+        }
+        if (MainWindow is not MainWindow window || !window.ConfirmExit()) return false;
+        _running?.Dispose(); // bộ cài thấy tên này còn thì sẽ nhắc người dùng tự tắt ứng dụng
+        try
+        {
+            var info = new ProcessStartInfo(file) { UseShellExecute = false };
+            foreach (var argument in UpdateFile.Arguments(UpdateFile.IsInstalled(Environment.ProcessPath!), L.IsEnglish ? L.English : L.Vietnamese)) info.ArgumentList.Add(argument);
+            Process.Start(info)?.Dispose();
+        }
+        catch (System.ComponentModel.Win32Exception e) // ví dụ phần mềm diệt virus chặn
+        {
+            _running = new Mutex(false, RunningName);
+            throw new ToolException(T($"Windows không mở được bộ cài: {e.Message}"));
+        }
+        window.ExitNow();
+        return true;
     }
 
     private void WaitForPrevious()

@@ -93,6 +93,8 @@ Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Exe}"; Tasks: desktopicon
 ; Dùng chính ứng dụng để cài, nên công cụ luôn là bản chính hãng mới nhất do winget tải. Bộ cài chờ xong bước này.
 Filename: "{app}\{#Exe}"; Parameters: "--install-tools {code:ChosenTools}"; StatusMsg: "{cm:InstallingTools}"; Tasks: claude codex antigravity; Flags: skipifsilent
 Filename: "{app}\{#Exe}"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
+; Ứng dụng tự gọi bộ cài khi cập nhật thì xong là mở lại. Tên CAPNHAT dùng chung với UpdateFile.Arguments trong mã nguồn.
+Filename: "{app}\{#Exe}"; Flags: nowait skipifnotsilent; Check: IsUpdate
 
 [Code]
 const
@@ -100,6 +102,11 @@ const
 
 var
   CodexFound: Boolean;
+
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:CAPNHAT|0}') = '1';
+end;
 
 function HasCodex: Boolean;
 begin

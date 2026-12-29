@@ -38,9 +38,13 @@ public sealed class Dialogs(AppPaths paths, AppSettings settings, IReadOnlyList<
 
     public string? AskText(string title, string label, string value) => MessageDialog.AskText(Main, title, label, value);
 
-    public void ShowSettings(BackupListViewModel backups)
+    public bool HasOpenWindow => Application.Current.Windows.OfType<Window>().Any(w => w != Main && w.IsVisible);
+
+    public bool StartInstaller(string file) => ((App)Application.Current).StartInstaller(file);
+
+    public void ShowSettings(BackupListViewModel backups, AppUpdateViewModel update)
     {
-        var window = new SettingsWindow(paths, settings, tools, location, startup, backups) { Owner = Main };
+        var window = new SettingsWindow(paths, settings, tools, location, startup, backups, update) { Owner = Main };
         window.ShowDialog();
         (Main as MainWindow)?.UpdateTray();
         if (window.WantsRestart) Application.Current.Dispatcher.BeginInvoke(((App)Application.Current).Restart);

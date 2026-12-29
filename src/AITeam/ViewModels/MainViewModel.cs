@@ -19,7 +19,7 @@ public sealed class MainViewModel : ObservableObject
 
     public MainViewModel(AppPaths paths, AppSettings settings, ProjectStore store, ModelCatalog catalog,
         IReadOnlyList<IAiTool> tools, LoginService login, QuotaService quota, IDialogs dialogs, bool isMock,
-        Action<IReadOnlyList<string>>? recycle = null)
+        Action<IReadOnlyList<string>>? recycle = null, IUpdateSource? updates = null)
     {
         _paths = paths;
         _store = store;
@@ -38,6 +38,8 @@ public sealed class MainViewModel : ObservableObject
 
         _allProjects = store.LoadProjects();
         Projects = [.. _allProjects.Where(p => !p.Removed).Select(p => new ProjectViewModel(p, this))];
+
+        Update = new AppUpdateViewModel(paths, settings, updates ?? new MockUpdates(), dialogs, () => Runs.IsBusy || Tools.Any(t => t.IsInstalling));
 
         Projects.CollectionChanged += (_, _) => RaisePage();
 
@@ -63,6 +65,7 @@ public sealed class MainViewModel : ObservableObject
 
     public AppSettings Settings { get; }
     public RunController Runs { get; }
+    public AppUpdateViewModel Update { get; }
     public string SendHint => Current is not { IsRunning: true } ? T("Gửi yêu cầu (Enter)")
         : Settings.FollowUp == FollowUp.Steer && Runs.CanSteer(Current) ? T("Dừng việc đang làm và đổi hướng theo tin nhắn này (Enter)")
         : T("AI đang làm. Tin nhắn này sẽ chờ tới lượt (Enter)");
@@ -127,6 +130,7 @@ public sealed class MainViewModel : ObservableObject
         if (Current is null
             && Projects.SelectMany(p => p.Conversations).MaxBy(c => c.Model.UpdatedAt) is { } latest) Select(latest);
         await checking;
+        await Update.TickAsync();
     }
 
     /// <summary>Dọn file tạm mà các CLI để lại từ lần mở trước. Không xóa được thì để lần sau.</summary>
@@ -417,7 +421,8 @@ public sealed class MainViewModel : ObservableObject
 
     private async Task OpenSettingsAsync()
     {
-        _dialogs.ShowSettings(CreateBackupList());
+        _dialogs.ShowSettings(CreateBackupList(), Update);
+        Update.Refresh();
         Runs.RefreshWaits();
         RaiseRunState();
         await RefreshToolsAsync();
@@ -455,6 +460,7 @@ public sealed class MainViewModel : ObservableObject
     public void Close()
     {
         Runs.Close();
+        Update.Close();
         foreach (var card in Tools) card.CancelPending();
         SaveDrafts();
     }

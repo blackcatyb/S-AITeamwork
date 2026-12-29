@@ -34,6 +34,10 @@ public sealed class AppPaths(string root)
     /// <summary>Thư mục tạm riêng cho CLI, để sandbox không phải mở cả %TEMP% của Windows.</summary>
     public string Temp => Path.Combine(Root, "temp");
 
+    /// <summary>Nơi tải bộ cài của bản mới, dọn sạch ở lần mở sau.</summary>
+    public string Updates => Path.Combine(Root, "cap-nhat");
+    public string UpdateState => Path.Combine(Root, "cap-nhat.json");
+
     /// <summary>Nơi AI tạo ảnh được ghi, trước khi ứng dụng kiểm tra và chép vào dự án.</summary>
     public string ImageWork => Path.Combine(Root, "image-work");
 

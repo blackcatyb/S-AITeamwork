@@ -16,6 +16,9 @@ public static class AboutInfo
     /// <summary>Trang hướng dẫn trên GitHub, theo ngôn ngữ ứng dụng đang dùng. Đổi tên file trong docs thì sửa cả ở đây.</summary>
     public static Uri Guide(bool english) => new($"{Repository}/blob/main/docs/{(english ? "USER-GUIDE.md" : "HUONG-DAN.md")}");
 
+    /// <summary>Trang tải bộ cài mới nhất.</summary>
+    public static Uri Releases => new($"{Repository}/releases/latest");
+
     public static IReadOnlyList<AboutLine> Lines =>
     [
         new(T("Phần mềm"), "S-AITeamwork"),
@@ -34,6 +37,7 @@ public static class AboutInfo
             T("• Xem hạn mức còn lại và mức đã tốn mỗi lần chạy, chọn mô hình và mức sử dụng cho từng việc"),
             T("• Tự khởi động cùng Windows, thu nhỏ và chạy nền dưới khay hệ thống, xếp hàng chờ"),
             T("• Cài công cụ AI chính hãng và đăng nhập ngay trong ứng dụng"),
+            T("• Báo khi có bản mới, bấm Cập nhật để tải, kiểm tra và cài"),
             T("• Giao diện tiếng Việt và tiếng Anh"))),
         new(T("Yêu cầu hệ thống"), string.Join('\n',
             T("• Windows 10 (bản 1809 trở lên) hoặc Windows 11, 64-bit"),

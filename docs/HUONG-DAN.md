@@ -8,7 +8,8 @@
 
 - **Cài vào máy:** chạy `bo-cai\S-AITeamwork-Setup-<phiên bản>.exe` (khoảng 180 MB), mở bằng lối tắt trong menu Start hoặc ngoài màn hình. Không cần quyền quản trị, chọn được thư mục cài.
 - **Cài một lần là đủ:** bộ cài có ba ô riêng cho **Claude**, **ChatGPT**, **Antigravity**, đánh dấu sẵn cả ba. Bỏ dấu ở công cụ bạn không cần. Công cụ nào máy đã có thì bộ cài bỏ qua. **ChatGPT có sẵn trong bộ cài**, không cần tải (chiếm khoảng 600 MB sau khi cài). Claude và Antigravity được tải bản chính hãng lúc cài (cần mạng, mỗi công cụ vài trăm MB), vì Google không cho phân phối lại và Claude có điều kiện riêng. Bộ cài nhớ lựa chọn cho lần nâng cấp sau. Cài xong chỉ còn đăng nhập. Hủy hoặc mất mạng thì ứng dụng vẫn được cài, bạn cài công cụ sau trong ứng dụng.
-- **Nâng cấp:** chạy bộ cài mới, không cần gỡ bản cũ. Ứng dụng đang mở thì bộ cài nhắc bạn tắt trước.
+- **Nâng cấp ngay trong ứng dụng** (từ bản 1.19.0): có bản mới thì cuối cột trái hiện dòng báo. Xem mục [Cập nhật ứng dụng](#cập-nhật-ứng-dụng).
+- **Nâng cấp bằng tay:** chạy bộ cài mới, không cần gỡ bản cũ. Ứng dụng đang mở thì bộ cài nhắc bạn tắt trước. Đang dùng bản 1.18.0 trở về trước thì cần làm cách này một lần.
 - **Gỡ cài đặt:** vào **Cài đặt Windows > Ứng dụng**, chọn S-AITeamwork. Dự án, trò chuyện và bản sao lưu được giữ lại.
 - **Dùng không cần cài:** bấm đúp `publish\S-AITeamwork.exe`. Có thể chép riêng file này đi nơi khác.
 - Không cần cài .NET, vì file `.exe` đã có sẵn mọi thứ để chạy (khoảng 150 MB). Cần Windows 10 bản 1809 trở lên, 64-bit.
@@ -172,12 +173,12 @@ Muốn đăng xuất, bấm **Đã đăng nhập ▾** trên thẻ. Công cụ d
   - **Ngôn ngữ / Language**: **Tiếng Việt** hoặc **English**. Đổi xong thì ứng dụng hỏi để mở lại, vì ngôn ngữ mới chỉ áp dụng sau khi mở lại. Chọn English thì AI cũng được dặn trả lời bằng tiếng Anh. Bộ cài cũng có hai ngôn ngữ, chọn lúc cài lần đầu thì ứng dụng dùng luôn.
   - **Tự khởi động cùng Windows**, và **Nằm sẵn dưới khay** để không hiện cửa sổ lúc mở máy. Khi nằm dưới khay, ứng dụng vẫn kiểm tra tài khoản và làm tiếp việc dở.
   - **Bấm nút thu nhỏ thì ẩn xuống khay**, và **Bấm nút đóng thì vẫn chạy nền dưới khay**.
-  - Chờ lượt hay chuyển hướng khi gửi tin lúc AI đang làm, gợi ý tin nhắn tiếp theo, nơi lưu dữ liệu.
+  - Chờ lượt hay chuyển hướng khi gửi tin lúc AI đang làm, gợi ý tin nhắn tiếp theo, báo khi ứng dụng có bản mới, nơi lưu dữ liệu.
   - Tự khởi động, thu nhỏ xuống khay và chạy nền mặc định tắt.
 - **Giao diện**: chọn nền **Theo Windows**, **Sáng** hoặc **Tối**, và chủ đề màu Mặc định, Oải hương, Hồng phấn, Đào, Trời xanh, Kem bơ, Bạc hà, hoặc **Tự chọn** ba màu của riêng bạn. Bấm là xem thử ngay, bấm **Lưu** mới giữ lại. Màu chữ và viền tự tính theo để luôn dễ đọc; nút Dừng luôn đỏ, Hoàn tác luôn cam.
 - **Công cụ AI**: đường dẫn từng công cụ, thời gian tối đa mỗi bước, tự chạy không cần duyệt kế hoạch, số vòng sửa lỗi (0 đến 3), tự làm tiếp khi hạn mức được đặt lại và thông báo của Windows (cả hai mặc định bật).
 - **Sao lưu**: dung lượng bản sao lưu từng dự án, bỏ bớt bản không cần.
-- **Giới thiệu**: phiên bản, nhà phát triển, liên hệ, tính năng, yêu cầu hệ thống. Bấm **Hướng dẫn** để mở trang này trong trình duyệt, đúng ngôn ngữ ứng dụng đang dùng (cần mạng).
+- **Giới thiệu**: phiên bản, nhà phát triển, liên hệ, tính năng, yêu cầu hệ thống. Bấm **Kiểm tra bản mới** để hỏi GitHub ngay. Bấm **Hướng dẫn** để mở trang này trong trình duyệt, đúng ngôn ngữ ứng dụng đang dùng (cần mạng).
 
 ![Thẻ Chung, có phần chọn ngôn ngữ](images/general-vi.png)
 
@@ -186,6 +187,19 @@ Muốn đăng xuất, bấm **Đã đăng nhập ▾** trên thẻ. Công cụ d
 ![Thẻ Giới thiệu, có nút Hướng dẫn](images/about-vi.png)
 
 Khi ứng dụng nằm ở khay hệ thống, bấm biểu tượng để mở lại, hoặc bấm chuột phải rồi chọn **Thoát hẳn** để tắt.
+
+## Cập nhật ứng dụng
+
+![Dòng báo có bản mới ở cuối cột trái](images/update-vi.png)
+
+1. Mỗi ngày một lần, ứng dụng hỏi GitHub xem có bản mới không. Có thì cuối cột trái hiện **Có bản mới**. Muốn xem ngay thì bấm **Kiểm tra bản mới** trong **Cài đặt > Giới thiệu**.
+2. Bấm **Cập nhật**. Ứng dụng cho xem có gì mới và dung lượng (khoảng 190 MB). Bạn đồng ý thì mới tải.
+3. Đang tải vẫn làm việc bình thường, bấm **Hủy** được.
+4. Tải xong, ứng dụng so mã SHA-256 của file với mã trên GitHub. Không khớp thì xóa file và không cài.
+5. Ứng dụng đóng lại, cài đè rồi tự mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên. Nếu AI đang làm việc, hoặc bạn đang mở một cửa sổ như Cài đặt, thì ứng dụng chờ bạn bấm **Cài ngay**.
+
+- Không muốn được báo: bỏ dấu **Báo khi S-AITeamwork có bản mới** trong **Cài đặt > Chung**. Khi đó ứng dụng không tự hỏi GitHub nữa.
+- Đang dùng file `S-AITeamwork.exe` chép riêng, không qua bộ cài: ứng dụng mở bộ cài như bình thường để bạn chọn nơi cài. File cũ vẫn nằm chỗ cũ, sau đó hãy mở bằng lối tắt mới.
 
 ## Khi có sự cố
 
@@ -206,6 +220,7 @@ Khi ứng dụng nằm ở khay hệ thống, bấm biểu tượng để mở l
 | "Không tìm thấy thư mục" | Bấm **Chọn lại** nếu bạn đã đổi tên hoặc di chuyển thư mục. |
 | Danh sách mô hình đã cũ | Sửa `models.json` trong nơi lưu dữ liệu (**Cài đặt > Mở thư mục này**), rồi mở lại ứng dụng. |
 | Bấm mở mà không thấy cửa sổ mới | Ứng dụng chỉ mở một cửa sổ. Tìm cửa sổ đang nháy trên thanh tác vụ, hoặc biểu tượng ở khay hệ thống. |
+| Bấm **Cập nhật** mà báo chưa cập nhật được | Kiểm tra mạng rồi bấm lại, hoặc bấm **Mở trang tải về** để tải bộ cài bằng trình duyệt. Bản đang dùng vẫn chạy bình thường. |
 | Phần mềm diệt virus cảnh báo | Xem mục **Phần mềm diệt virus** bên dưới. |
 
 ## Dữ liệu và riêng tư
@@ -214,11 +229,12 @@ Khi ứng dụng nằm ở khay hệ thống, bấm biểu tượng để mở l
 - Lần mở đầu của bản 1.1, dữ liệu cũ trong `%LOCALAPPDATA%\AITeam` được chép sang nơi mới. Ứng dụng hỏi trước khi đưa bản cũ vào Thùng rác.
 - Đường dẫn nơi lưu và mục khởi động cùng Windows nằm trong registry của riêng bạn (HKCU). Windows vẫn dùng thư mục tạm của nó để giải nén vài thư viện của Microsoft khi mở file `.exe`.
 - Ứng dụng không để lại file riêng nào trong thư mục dự án, không đọc mã đăng nhập, và không gửi thống kê.
+- Khi tìm bản mới, ứng dụng chỉ đọc trang phát hành công khai trên GitHub và không gửi dữ liệu của bạn. GitHub vẫn thấy địa chỉ IP, như khi bạn mở một trang web. Tắt được trong **Cài đặt > Chung**.
 - Nội dung bạn nhập và file trong dự án được gửi cho hãng AI bạn chọn. Đừng để mật khẩu hay khóa riêng trong thư mục dự án.
 
 ## Phần mềm diệt virus
 
-- File `.exe` không nén, không làm rối mã, không cần quyền quản trị, có đủ tên và phiên bản. Ứng dụng không tự tải file `.exe`, việc cài công cụ AI do winget của Microsoft làm. Chỉ khi máy không có winget và bạn đồng ý, lệnh cài của hãng mới chạy trong PowerShell; bước này có thể bị phần mềm diệt virus hỏi lại.
+- File `.exe` không nén, không làm rối mã, không cần quyền quản trị, có đủ tên và phiên bản. Việc cài công cụ AI do winget của Microsoft làm. Ứng dụng chỉ tải một loại file `.exe` là bộ cài của chính nó trên GitHub, khi bạn bấm **Cập nhật**, và kiểm tra mã SHA-256 trước khi chạy. Mã này phát hiện file hỏng hoặc bị đổi trên đường tải, không thay được chữ ký số. Chỉ khi máy không có winget và bạn đồng ý, lệnh cài của hãng mới chạy trong PowerShell; bước này có thể bị phần mềm diệt virus hỏi lại.
 - File `.exe` và bộ cài **chưa có chữ ký số**, nên Windows SmartScreen, Avast, BKAV hay Kaspersky vẫn có thể hỏi hoặc chặn ở lần mở đầu. Cách giảm nhiều nhất là mua chứng thư ký mã.
 - Bị báo nhầm thì gửi file cho hãng diệt virus để họ gỡ cảnh báo, không nên tắt phần mềm diệt virus.
 
@@ -232,9 +248,13 @@ Các chức năng của bản 1.13.0 **chưa thử với AI thật**: chuyển h
 
 Cũng chưa thử với AI thật: vòng sửa lỗi sau rà soát, bấm Dừng giữa chừng, và trong chế độ Chia nhóm là phần tạo ảnh, trưởng nhóm phải sửa file khi ghép, đổi quy ước chung, giao cho AI khác, AI dự phòng, chạy từ 3 phần trở lên cùng lúc. Việc tự làm tiếp khi có lại hạn mức, ở cả ba chế độ, cũng vậy. Những việc này mới thử bằng giả lập.
 
-Nút **Cài tự động** và bước cài công cụ trong bộ cài mới thử bằng giả lập; riêng việc đọc số MB và hủy khi đang tải đã thử với một gói winget thật. Các bước dành cho máy không có winget cũng mới thử bằng giả lập. Việc xem bản mới đã thử với winget thật, còn nút **Cập nhật** mới thử bằng giả lập.
+Nút **Cài tự động** và bước cài công cụ trong bộ cài mới thử bằng giả lập; riêng việc đọc số MB và hủy khi đang tải đã thử với một gói winget thật. Các bước dành cho máy không có winget cũng mới thử bằng giả lập. Việc xem bản mới của công cụ AI đã thử với winget thật, còn nút **Cập nhật** trên thẻ công cụ mới thử bằng giả lập.
 
 ## Lịch sử cập nhật
+
+**1.19.0** (29/12/2026)
+- Báo khi S-AITeamwork có bản mới trên GitHub. Bấm **Cập nhật** thì ứng dụng mới tải, kiểm tra file, cài đè rồi tự mở lại.
+- Thêm nút **Kiểm tra bản mới** trong **Cài đặt > Giới thiệu**, và ô tắt thông báo trong **Cài đặt > Chung**.
 
 **1.18.0** (29/12/2026)
 - Thêm nút **Hướng dẫn sử dụng** ở trang **Kết nối tài khoản AI**, để người mới mở lần đầu thấy ngay.
