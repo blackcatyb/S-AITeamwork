@@ -1,4 +1,10 @@
 {
+  "Mất kết nối khi đang tải. Phần đã tải được giữ lại, khi có mạng hãy bấm Tải tiếp ở cột trái.": "The connection was lost during the download. The part already downloaded is kept. When you are back online, click Resume in the left column.",
+  "Tải tiếp": "Resume",
+  "Mất kết nối ở {0}%, đang chờ để tải tiếp": "Connection lost at {0}%, waiting to resume",
+  "Có bản mới {0}, đã tải {1}%": "Update {0} available, {1}% downloaded",
+  "Lần trước đã tải {0}%, giờ chỉ tải phần còn lại.\n\n": "{0}% was downloaded last time. Only the rest will be downloaded now.\n\n",
+  "Có bản mới, mất mạng khi đang tải": "Update available, connection lost while downloading",
   "Đã tải xong bản {0}. Ứng dụng sẽ cài khi bạn thoát.": "Version {0} has been downloaded. It will be installed when you quit.",
   "Đã tải xong bản {0}. Hãy mở ứng dụng rồi bấm Cài ngay ở cột trái.": "Version {0} has been downloaded. Open the app and click Install now in the left column.",
   "Tìm trong lịch sử": "Search the history",
@@ -16,7 +22,6 @@
   "Các bản cũ hơn có trong mục Lịch sử cập nhật của hướng dẫn sử dụng.": "Older versions are listed under Version history in the user guide.",
   "Có gì mới trong S-AITeamwork {0}": "What is new in S-AITeamwork {0}",
   "Không kết nối được GitHub. Hãy kiểm tra mạng rồi thử lại.": "Could not reach GitHub. Check your internet connection and try again.",
-  "Mất kết nối khi đang tải. Hãy kiểm tra mạng rồi thử lại.": "The connection was lost while downloading. Check your internet connection and try again.",
   "GitHub chưa trả lời được (mã {0}). Hãy thử lại sau.": "GitHub could not answer (code {0}). Try again later.",
   "File tải về không khớp với bản trên GitHub nên đã bị xóa, chưa cài gì cả. Hãy thử lại.": "The downloaded file does not match the one on GitHub, so it was deleted. Nothing was installed. Try again.",
   "Cài ngay": "Install now",

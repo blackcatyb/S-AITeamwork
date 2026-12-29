@@ -29,7 +29,7 @@ public sealed class AppUpdateViewModel : ObservableObject
     private CancellationTokenSource? _download;
     private AppRelease? _release;
     private UpdateStep _step;
-    private bool _working, _cleaned, _askedByUser;
+    private bool _working, _cleaned, _askedByUser, _waiting;
     private int _percent;
     private string _status = "";
 
@@ -67,12 +67,14 @@ public sealed class AppUpdateViewModel : ObservableObject
     public string ExitText => _saved.OnExit ? T("Thôi, để sau") : T("Cài khi thoát");
     public bool IsDownloading => Step == UpdateStep.Downloading;
     public bool CanUpdate => Step is UpdateStep.Available or UpdateStep.Ready;
-    public string ButtonText => Step == UpdateStep.Ready ? T("Cài ngay") : T("Cập nhật");
+    public string ButtonText => Step == UpdateStep.Ready ? T("Cài ngay") : Partial > 0 ? T("Tải tiếp") : T("Cập nhật");
     public string Text => Step switch
     {
+        UpdateStep.Downloading when _waiting => T($"Mất kết nối ở {Percent}%, đang chờ để tải tiếp"),
         UpdateStep.Downloading => T($"Đang tải bản {_release!.Version}: {Percent}%"),
         UpdateStep.Ready when _saved.OnExit => T($"Bản {_release!.Version} sẽ được cài khi bạn thoát"),
         UpdateStep.Ready => T($"Đã tải xong bản {_release!.Version}"),
+        UpdateStep.Available when Partial > 0 => T($"Có bản mới {_release!.Version}, đã tải {Partial}%"),
         UpdateStep.Available => T($"Có bản mới {_release!.Version}"),
         _ => ""
     };
@@ -158,7 +160,8 @@ public sealed class AppUpdateViewModel : ObservableObject
             var changes = release.Changes(L.IsEnglish);
             var answer = _dialogs.Ask(T($"Cập nhật lên bản {release.Version}"),
                 (changes.Length > 0 ? T($"Có gì mới:\n{changes}\n\n") : "")
-                + T($"Ứng dụng sẽ tải {release.Size / 1_000_000.0:0} MB từ GitHub, kiểm tra file, đóng lại, cài đè rồi mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên.\n\nNếu lúc tải xong AI đang làm việc hoặc cửa sổ đang ẩn, ứng dụng sẽ chờ bạn bấm Cài ngay. Chọn Cài khi thoát thì ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát."),
+                + (Partial > 0 ? T($"Lần trước đã tải {Partial}%, giờ chỉ tải phần còn lại.\n\n") : "")
+                + T($"Ứng dụng sẽ tải {Math.Max(0, release.Size - PartialBytes) / 1_000_000.0:0} MB từ GitHub, kiểm tra file, đóng lại, cài đè rồi mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên.\n\nNếu lúc tải xong AI đang làm việc hoặc cửa sổ đang ẩn, ứng dụng sẽ chờ bạn bấm Cài ngay. Chọn Cài khi thoát thì ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát."),
                 T("Cập nhật"), T("Cài khi thoát"), T("Để sau"));
             if (answer is not (0 or 1)) return;
             await DownloadAsync(release);
@@ -185,15 +188,27 @@ public sealed class AppUpdateViewModel : ObservableObject
 
     private string FileOf(AppRelease release) => Path.Combine(_paths.Updates, release.FileName);
 
+    /// <summary>Số byte đã tải dở từ lần trước.</summary>
+    private long PartialBytes => _release is { } release && new FileInfo(UpdateFile.Partial(FileOf(release), release)) is { Exists: true } part ? part.Length : 0;
+
+    private int Partial => _release is null ? 0 : (int)Math.Min(100, PartialBytes * 100 / _release.Size);
+
     private async Task DownloadAsync(AppRelease release)
     {
-        Percent = 0;
+        await Task.Run(Clean); // bỏ phần tải dở của bản khác
+        Percent = Partial;
+        _waiting = false;
         Step = UpdateStep.Downloading;
         using var cancel = _download = new CancellationTokenSource();
         try
         {
             Directory.CreateDirectory(_paths.Updates);
-            var progress = new Progress<long>(done => { if (IsDownloading) Percent = (int)Math.Min(100, done * 100 / release.Size); });
+            var progress = new Progress<DownloadProgress>(now =>
+            {
+                if (!IsDownloading) return;
+                Percent = (int)Math.Min(100, now.Done * 100 / release.Size);
+                Set(ref _waiting, now.Waiting, nameof(Text));
+            });
             await Task.Run(() => _source.DownloadAsync(release, FileOf(release), progress, cancel.Token));
             using var verified = await Task.Run(() => UpdateFile.OpenVerified(FileOf(release), release));
         }
@@ -245,9 +260,16 @@ public sealed class AppUpdateViewModel : ObservableObject
         System.Windows.Input.CommandManager.InvalidateRequerySuggested();
     }
 
+    /// <summary>Dọn thư mục tải về, chỉ giữ phần đang tải dở của bản mới nhất, và không giữ quá một tuần vì khá nặng.</summary>
     private bool Clean()
     {
-        try { if (Directory.Exists(_paths.Updates)) Directory.Delete(_paths.Updates, recursive: true); }
+        try
+        {
+            if (!Directory.Exists(_paths.Updates)) return true;
+            var keep = _release is { } release ? UpdateFile.Partial(FileOf(release), release) : "";
+            if (!File.Exists(keep) || DateTime.UtcNow - File.GetLastWriteTimeUtc(keep) > TimeSpan.FromDays(7)) Directory.Delete(_paths.Updates, recursive: true);
+            else foreach (var file in Directory.GetFiles(_paths.Updates).Where(f => f != keep)) File.Delete(file);
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
         return true;
     }

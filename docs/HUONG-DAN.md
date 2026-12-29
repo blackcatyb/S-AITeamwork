@@ -194,7 +194,9 @@ Khi ứng dụng nằm ở khay hệ thống, bấm biểu tượng để mở l
 
 1. Mỗi ngày một lần, ứng dụng hỏi GitHub xem có bản mới không. Có thì cuối cột trái hiện **Có bản mới**. Muốn xem ngay thì bấm **Kiểm tra bản mới** trong **Cài đặt > Giới thiệu**.
 2. Bấm **Cập nhật**. Ứng dụng cho xem có gì mới và dung lượng (khoảng 190 MB). Bạn đồng ý thì mới tải.
-3. Đang tải vẫn làm việc bình thường, bấm **Hủy** được.
+3. Đang tải vẫn làm việc bình thường, bấm **Hủy** được. Mất mạng giữa chừng thì ứng dụng chờ khoảng 10 phút, có mạng lại là tải tiếp phần còn lại. Lâu hơn, hoặc bạn bấm **Hủy** hay tắt ứng dụng, thì phần đã tải được giữ lại một tuần, bấm **Tải tiếp** để tải nốt.
+
+   ![Chờ có mạng trở lại, và nút Tải tiếp](images/resume-vi.png)
 4. Tải xong, ứng dụng so mã SHA-256 của file với mã trên GitHub. Không khớp thì xóa file và không cài.
 5. Ứng dụng đóng lại, cài đè rồi tự mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên. Nếu AI đang làm việc, bạn đang mở một cửa sổ như Cài đặt, hoặc cửa sổ ứng dụng đang ẩn, thì ứng dụng chờ bạn bấm **Cài ngay** và báo bằng thông báo Windows.
 
@@ -229,7 +231,7 @@ Khi ứng dụng nằm ở khay hệ thống, bấm biểu tượng để mở l
 | "Không tìm thấy thư mục" | Bấm **Chọn lại** nếu bạn đã đổi tên hoặc di chuyển thư mục. |
 | Danh sách mô hình đã cũ | Sửa `models.json` trong nơi lưu dữ liệu (**Cài đặt > Mở thư mục này**), rồi mở lại ứng dụng. |
 | Bấm mở mà không thấy cửa sổ mới | Ứng dụng chỉ mở một cửa sổ. Tìm cửa sổ đang nháy trên thanh tác vụ, hoặc biểu tượng ở khay hệ thống. |
-| Bấm **Cập nhật** mà báo chưa cập nhật được | Kiểm tra mạng rồi bấm lại, hoặc bấm **Mở trang tải về** để tải bộ cài bằng trình duyệt. Bản đang dùng vẫn chạy bình thường. |
+| Bấm **Cập nhật** mà báo chưa cập nhật được | Kiểm tra mạng rồi bấm **Tải tiếp** (hoặc **Cập nhật**), hoặc bấm **Mở trang tải về** để tải bộ cài bằng trình duyệt. Bản đang dùng vẫn chạy bình thường. |
 | Phần mềm diệt virus cảnh báo | Xem mục **Phần mềm diệt virus** bên dưới. |
 
 ## Dữ liệu và riêng tư
@@ -260,6 +262,11 @@ Cũng chưa thử với AI thật: vòng sửa lỗi sau rà soát, bấm Dừng
 Nút **Cài tự động** và bước cài công cụ trong bộ cài mới thử bằng giả lập; riêng việc đọc số MB và hủy khi đang tải đã thử với một gói winget thật. Các bước dành cho máy không có winget cũng mới thử bằng giả lập. Việc xem bản mới của công cụ AI đã thử với winget thật, còn nút **Cập nhật** trên thẻ công cụ mới thử bằng giả lập.
 
 ## Lịch sử cập nhật
+
+**1.23.0** (29/12/2026)
+- Tải nối tiếp bản mới: mất mạng giữa chừng thì ứng dụng tự chờ rồi tải tiếp phần còn lại, không tải lại từ đầu.
+- Bấm **Hủy**, tắt ứng dụng hay mất mạng quá lâu thì phần đã tải vẫn được giữ, sau đó bấm **Tải tiếp**.
+<!-- ảnh: resume-vi.png | Đang chờ có mạng trở lại, và nút Tải tiếp -->
 
 **1.22.0** (29/12/2026)
 - Thông báo Windows khi bản mới tải xong mà cửa sổ đang ẩn. Lúc đó ứng dụng chờ bạn bấm **Cài ngay**, không tự đóng rồi mở lại.

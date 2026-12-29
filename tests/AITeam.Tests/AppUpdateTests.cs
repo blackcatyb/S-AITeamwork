@@ -87,7 +87,7 @@ public sealed class AppUpdateTests
     [Theory]
     [InlineData(0, true)]
     [InlineData(1, false)] // sai một byte
-    [InlineData(2, false)] // thiếu
+    [InlineData(2, false)] // thiếu hẳn một byte, thử mãi vẫn thiếu
     [InlineData(3, false)] // thừa
     public async Task Chi_nhan_file_dung_tung_byte(int change, bool good)
     {
@@ -96,8 +96,15 @@ public sealed class AppUpdateTests
         var release = GitHubUpdates.Parse(Json())!;
         var file = Path.Combine(temp.Sub("tải"), release.FileName);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        await new GitHubUpdates(new Server(_ => new(HttpStatusCode.OK) { Content = new ByteArrayContent(sent) }))
-            .DownloadAsync(release, file, new Progress<long>(), CancellationToken.None);
+        var download = new GitHubUpdates(new Server(_ => new(HttpStatusCode.OK) { Content = new ByteArrayContent(sent) }), (_, _) => Task.CompletedTask)
+            .DownloadAsync(release, file, new Progress<DownloadProgress>(), CancellationToken.None);
+        if (change == 2)
+        {
+            await Assert.ThrowsAsync<ToolException>(() => download);
+            Assert.False(File.Exists(file));
+            return;
+        }
+        await download;
         if (!good)
         {
             Assert.Throws<ToolException>(() => UpdateFile.OpenVerified(file, release));
@@ -130,7 +137,7 @@ public sealed class AppUpdateTests
     {
         public int Checks { get; private set; }
         public Task<AppRelease?> LatestAsync(CancellationToken cancel = default) { Checks++; return source.LatestAsync(cancel); }
-        public Task DownloadAsync(AppRelease release, string file, IProgress<long> progress, CancellationToken cancel) => source.DownloadAsync(release, file, progress, cancel);
+        public Task DownloadAsync(AppRelease release, string file, IProgress<DownloadProgress> progress, CancellationToken cancel) => source.DownloadAsync(release, file, progress, cancel);
     }
 
     private sealed class Case : IDisposable
@@ -444,5 +451,186 @@ public sealed class AppUpdateTests
         await Downloaded(one, answer: 1);
         Assert.Equal(extra, one.Dialogs.Notified.Count(n => n.Contains("cài khi bạn thoát")));
         Assert.Empty(one.Dialogs.Installers);
+    });
+
+    // ----- Tải nối tiếp -----
+
+    /// <summary>Gửi được vài byte thì đứt mạng.</summary>
+    private sealed class Broken(byte[] sent) : Stream
+    {
+        private int _at;
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_at == sent.Length) throw new IOException("đứt mạng");
+            count = Math.Min(count, sent.Length - _at);
+            Array.Copy(sent, _at, buffer, offset, count);
+            _at += count;
+            return count;
+        }
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => _at; set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    private static HttpResponseMessage Send(HttpRequestMessage request, int? breakAfter = null, bool ranges = true)
+    {
+        var from = ranges ? (int)(request.Headers.Range?.Ranges.Single().From ?? 0) : 0;
+        var body = Setup[from..];
+        var response = new HttpResponseMessage(from > 0 ? HttpStatusCode.PartialContent : HttpStatusCode.OK)
+        {
+            Content = breakAfter is { } n && n < body.Length ? new StreamContent(new Broken(body[..n])) : new ByteArrayContent(body)
+        };
+        if (from > 0) response.Content.Headers.ContentRange = new(from, Setup.Length - 1, Setup.Length);
+        return response;
+    }
+
+    private static List<long?> Starts(Server server) => [.. server.Requests.Select(r => r.Headers.Range?.Ranges.Single().From)];
+
+    private sealed class Reports : IProgress<DownloadProgress>
+    {
+        public List<DownloadProgress> All { get; } = [];
+        public void Report(DownloadProgress value) => All.Add(value);
+    }
+
+    [Fact]
+    public async Task Dut_mang_thi_cho_roi_chi_tai_phan_con_lai()
+    {
+        using var temp = new TempFolder();
+        var release = GitHubUpdates.Parse(Json())!;
+        var file = Path.Combine(temp.Path, release.FileName);
+        var (count, waits, reports) = (0, new List<double>(), new Reports());
+        var server = new Server(r => count++ switch
+        {
+            0 => Send(r, breakAfter: 100_000),
+            1 => throw new HttpRequestException(), // vẫn chưa có mạng
+            2 => new(HttpStatusCode.ServiceUnavailable),
+            3 => Send(r, breakAfter: 50_000),
+            _ => Send(r)
+        });
+        await new GitHubUpdates(server, (time, _) => { waits.Add(time.TotalSeconds); return Task.CompletedTask; }).DownloadAsync(release, file, reports, default);
+        Assert.Equal([null, 100_000, 100_000, 100_000, 150_000], Starts(server));
+        Assert.Equal([2, 5, 10, 2], waits); // nhận thêm được dữ liệu thì chờ ngắn lại
+        Assert.Equal(4, reports.All.Count(r => r.Waiting));
+        Assert.Equal(reports.All.Select(r => r.Done).Order(), reports.All.Select(r => r.Done)); // phần trăm không tụt lại
+        UpdateFile.OpenVerified(file, release).Dispose();
+        Assert.Single(Directory.GetFiles(temp.Path));
+    }
+
+    [Theory]
+    [InlineData(false)] // người dùng hủy hoặc tắt ứng dụng
+    [InlineData(true)]  // mất mạng quá lâu
+    public async Task Dung_giua_chung_thi_lan_sau_tai_not(bool offline)
+    {
+        using var temp = new TempFolder();
+        using var cancel = new CancellationTokenSource();
+        var release = GitHubUpdates.Parse(Json())!;
+        var file = Path.Combine(temp.Path, release.FileName);
+        var (count, waited) = (0, TimeSpan.Zero);
+        var first = new GitHubUpdates(new Server(r => count++ == 0 ? Send(r, breakAfter: 120_000) : throw new HttpRequestException()), (time, token) =>
+        {
+            waited += time;
+            if (!offline) cancel.Cancel();
+            token.ThrowIfCancellationRequested();
+            return Task.CompletedTask;
+        });
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => first.DownloadAsync(release, file, new Reports(), cancel.Token));
+        Assert.Equal(offline, error is ToolException);
+        if (offline) Assert.InRange(waited.TotalMinutes, 9, 12);
+        Assert.False(File.Exists(file));
+        Assert.Equal(120_000, new FileInfo(UpdateFile.Partial(file, release)).Length);
+
+        var server = new Server(r => Send(r));
+        await new GitHubUpdates(server).DownloadAsync(release, file, new Reports(), default);
+        Assert.Equal([120_000], Starts(server));
+        UpdateFile.OpenVerified(file, release).Dispose();
+    }
+
+    [Theory]
+    [InlineData("không hỗ trợ")] // gửi lại cả file
+    [InlineData("416")]
+    [InlineData("sai chỗ")]
+    [InlineData("file khác")]
+    public async Task May_chu_khong_cho_tai_tiep_thi_tai_lai_tu_dau(string kind)
+    {
+        using var temp = new TempFolder();
+        var release = GitHubUpdates.Parse(Json())!;
+        var file = Path.Combine(temp.Path, release.FileName);
+        File.WriteAllBytes(UpdateFile.Partial(file, release), Setup[..70_000]);
+        var server = new Server(r =>
+        {
+            if (kind == "416" && r.Headers.Range is not null) return new(HttpStatusCode.RequestedRangeNotSatisfiable);
+            var response = Send(r, ranges: kind != "không hỗ trợ");
+            if (response.StatusCode == HttpStatusCode.PartialContent) response.Content.Headers.ContentRange = kind == "sai chỗ" ? new(5, 9, Setup.Length) : new(70_000, 80_000, 80_001);
+            return response;
+        });
+        await new GitHubUpdates(server).DownloadAsync(release, file, new Reports(), default);
+        UpdateFile.OpenVerified(file, release).Dispose();
+    }
+
+    [Fact]
+    public async Task Phan_tai_do_bi_hong_thi_kiem_tra_loai_va_lan_sau_tai_lai_tu_dau()
+    {
+        using var temp = new TempFolder();
+        var release = GitHubUpdates.Parse(Json())!;
+        var file = Path.Combine(temp.Path, release.FileName);
+        File.WriteAllBytes(UpdateFile.Partial(file, release), new byte[70_000]);
+        await new GitHubUpdates(new Server(r => Send(r))).DownloadAsync(release, file, new Reports(), default);
+        Assert.Throws<ToolException>(() => UpdateFile.OpenVerified(file, release));
+        var server = new Server(r => Send(r));
+        await new GitHubUpdates(server).DownloadAsync(release, file, new Reports(), default);
+        Assert.Equal([null], Starts(server));
+        UpdateFile.OpenVerified(file, release).Dispose();
+    }
+
+    [Fact]
+    public Task Mat_mang_thi_hien_nut_Tai_tiep_ke_ca_sau_khi_mo_lai() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        one.Source.Scenario = MockUpdate.Drops;
+        one.Dialogs.Answers["Chưa cập nhật được"] = 1; // Đóng
+        var update = one.Open();
+        await update.TickAsync();
+        update.UpdateCommand.Execute(null);
+        await Until(() => update.Text.Contains("đang chờ để tải tiếp"));
+        await Idle(update);
+        Assert.Equal((UpdateStep.Available, "Tải tiếp"), (update.Step, update.ButtonText));
+        Assert.Contains("50%", update.Text);
+
+        update = one.Open(); // tắt rồi mở lại
+        await update.TickAsync();
+        Assert.Equal("Tải tiếp", update.ButtonText);
+        await Click(update);
+        Assert.Contains("đã tải 50%", one.Dialogs.Messages[^1]);
+        Assert.Contains("tải 1 MB", one.Dialogs.Messages[^1]);
+        Assert.Single(one.Dialogs.Installers);
+        Assert.Single(Directory.GetFiles(one.Paths.Updates));
+    });
+
+    [Fact]
+    public Task Phan_tai_do_cua_ban_khac_hoac_qua_cu_thi_don() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        one.Source.Scenario = MockUpdate.Drops;
+        one.Dialogs.Answers["Chưa cập nhật được"] = 1;
+        var update = one.Open();
+        await update.TickAsync();
+        await Click(update);
+        var part = Assert.Single(Directory.GetFiles(one.Paths.Updates));
+        var other = Path.Combine(one.Paths.Updates, "S-AITeamwork-Setup-98.0.0.exe.abc.part");
+        File.WriteAllText(other, "cũ");
+        await one.Open().TickAsync();
+        Assert.Equal([part], Directory.GetFiles(one.Paths.Updates));
+
+        File.SetLastWriteTimeUtc(part, DateTime.UtcNow.AddDays(-8));
+        update = one.Open();
+        await update.TickAsync();
+        Assert.False(Directory.Exists(one.Paths.Updates));
+        Assert.Equal("Cập nhật", update.ButtonText);
     });
 }

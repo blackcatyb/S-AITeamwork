@@ -217,7 +217,9 @@ When the app is in the system tray, click its icon to open it, or right-click an
 
 1. Once a day, the app asks GitHub whether there is a new version. If there is one, a notice appears at the bottom of the left column. To check right away, click **Check for updates** in **Settings > About**.
 2. Click **Update**. The app shows what is new and the download size (about 190 MB). Nothing is downloaded until you agree.
-3. You can keep working during the download, or click **Cancel**.
+3. You can keep working during the download, or click **Cancel**. If the connection drops, the app waits for about 10 minutes and downloads the rest as soon as you are back online. If it takes longer, or if you click **Cancel** or close the app, the part already downloaded is kept for a week. Click **Resume** to download the rest.
+
+   ![Waiting for the connection, and the Resume button](images/resume-en.png)
 4. After the download, the app compares the file's SHA-256 with the one on GitHub. If they don't match, the file is deleted and nothing is installed.
 5. The app closes, installs the update and opens again. Your projects, chats and settings are kept. If an AI is working, a window such as Settings is open, or the app window is hidden, the app waits for you to click **Install now** and tells you with a Windows notification.
 
@@ -252,7 +254,7 @@ When the app is in the system tray, click its icon to open it, or right-click an
 | "Folder not found" | Click **Locate** if you renamed or moved the folder. |
 | The model list is out of date | Edit `models.json` in the data location (**Settings > Open this folder**), then reopen the app. |
 | No new window appears when you open the app | The app opens only one window. Look for the flashing window on the taskbar, or the icon in the system tray. |
-| **Update** says it failed | Check your internet connection and try again, or click **Open download page** to get the installer with your browser. The version you have keeps working. |
+| **Update** says it failed | Check your internet connection and click **Resume** (or **Update**), or click **Open download page** to get the installer with your browser. The version you have keeps working. |
 | Antivirus warning | See [Antivirus software](#antivirus-software). |
 
 ## Data and privacy
@@ -283,6 +285,11 @@ Also not tried with real AI: the fix round after a review, clicking Stop partway
 The **Install** button and the tool installation step in the installer have only been tried in simulation, although reading the MB count and canceling a download were tried with a real winget package. The steps for PCs without winget have also only been tried in simulation. Checking for new versions of the AI tools was tried with real winget, while the **Update** button on the tool cards has only been tried in simulation.
 
 ## Version history
+
+**1.23.0** (29 Dec 2026)
+- Update downloads can resume: if the connection drops, the app waits and then downloads only the rest instead of starting over.
+- If you click **Cancel**, close the app or stay offline too long, the part already downloaded is kept. Click **Resume** later to continue.
+<!-- ảnh: resume-en.png | Waiting for the connection to come back, and the Resume button -->
 
 **1.22.0** (29 Dec 2026)
 - A Windows notification when a new version finishes downloading while the window is hidden. The app then waits for you to click **Install now** instead of closing and reopening by itself.

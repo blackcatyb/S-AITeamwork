@@ -270,6 +270,7 @@ public partial class MainWindow : Window
         MockUpdate.None => T("Không có bản mới"),
         MockUpdate.Available => T("Có bản mới"),
         MockUpdate.BadFile => T("Có bản mới, file tải về bị hỏng"),
+        MockUpdate.Drops => T("Có bản mới, mất mạng khi đang tải"),
         _ => T("Không có mạng")
     };
 

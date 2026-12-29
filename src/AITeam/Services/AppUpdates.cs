@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -29,24 +30,32 @@ public sealed record AppRelease(string Version, Uri Installer, long Size, string
     }
 }
 
+/// <param name="Done">Số byte đã có, tính cả phần tải từ lần trước.</param>
+/// <param name="Waiting">Đang mất mạng, chờ để tải tiếp.</param>
+public readonly record struct DownloadProgress(long Done, bool Waiting = false);
+
 /// <summary>Nơi lấy bản mới của chính ứng dụng. Tách riêng để giả lập và kiểm thử không phải dùng mạng.</summary>
 public interface IUpdateSource
 {
     /// <summary>Bản phát hành mới nhất có bộ cài dùng được, hoặc null. Lỗi mạng thì ném ToolException.</summary>
     Task<AppRelease?> LatestAsync(CancellationToken cancel = default);
 
-    /// <summary>Tải bộ cài vào <paramref name="file"/>, báo số byte đã tải.</summary>
-    Task DownloadAsync(AppRelease release, string file, IProgress<long> progress, CancellationToken cancel);
+    /// <summary>Tải bộ cài vào <paramref name="file"/>. Đã có một phần (xem UpdateFile.Partial) thì chỉ tải phần còn lại.</summary>
+    Task DownloadAsync(AppRelease release, string file, IProgress<DownloadProgress> progress, CancellationToken cancel);
 }
 
 /// <summary>Đọc trang phát hành công khai trên GitHub. Không đăng nhập và không gửi thông tin nào của người dùng.</summary>
-public sealed partial class GitHubUpdates(HttpMessageHandler? handler = null) : IUpdateSource
+public sealed partial class GitHubUpdates(HttpMessageHandler? handler = null, Func<TimeSpan, CancellationToken, Task>? wait = null) : IUpdateSource
 {
     private static readonly Uri Latest = new("https://api.github.com/repos/blackcatyb/S-AITeamwork/releases/latest");
     private const string Files = "https://github.com/blackcatyb/S-AITeamwork/releases/download/";
-    private static readonly TimeSpan Stall = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan Stall = TimeSpan.FromSeconds(30);
+
+    /// <summary>Khoảng nghỉ giữa các lần thử khi mất mạng, tổng cộng khoảng 10 phút. Nhận thêm được dữ liệu thì tính lại từ đầu.</summary>
+    private static readonly IReadOnlyList<TimeSpan> Waits = [.. new[] { 2, 5, 10, 20 }.Concat(Enumerable.Repeat(30, 19)).Select(s => TimeSpan.FromSeconds(s))];
 
     private readonly HttpClient _http = Create(handler);
+    private readonly Func<TimeSpan, CancellationToken, Task> _wait = wait ?? Task.Delay;
 
     private static HttpClient Create(HttpMessageHandler? handler)
     {
@@ -87,31 +96,78 @@ public sealed partial class GitHubUpdates(HttpMessageHandler? handler = null) : 
         return null;
     }
 
-    public async Task DownloadAsync(AppRelease release, string file, IProgress<long> progress, CancellationToken cancel)
+    /// <summary>
+    /// Tải vào file .part cạnh <paramref name="file"/>, đủ rồi mới đổi tên. Mất mạng thì chờ rồi tải tiếp phần còn lại.
+    /// Chờ mãi không được, người dùng bấm Hủy hoặc tắt ứng dụng thì file .part vẫn còn, lần gọi sau tải nốt từ đó.
+    /// </summary>
+    public async Task DownloadAsync(AppRelease release, string file, IProgress<DownloadProgress> progress, CancellationToken cancel)
     {
-        using var idle = CancellationTokenSource.CreateLinkedTokenSource(cancel); // mạng đứng im quá lâu thì dừng, chậm mà vẫn chạy thì chờ
-        try
+        var part = UpdateFile.Partial(file, release);
+        await using (var target = new FileStream(part, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read, 1 << 16, useAsync: true))
         {
-            using var response = await _http.GetAsync(release.Installer, HttpCompletionOption.ResponseHeadersRead, cancel);
-            if (!response.IsSuccessStatusCode) throw Busy(response);
-            await using var source = await response.Content.ReadAsStreamAsync(cancel);
-            await using var target = new FileStream(file, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true);
-            var buffer = new byte[1 << 17];
-            long done = 0;
-            while (true)
+            target.Seek(0, SeekOrigin.End);
+            var (canResume, failures) = (true, 0);
+            while (target.Position < release.Size)
             {
-                idle.CancelAfter(Stall);
-                var read = await source.ReadAsync(buffer, idle.Token);
-                if (read == 0) break;
-                done += read;
-                if (done > release.Size) break; // dài hơn GitHub báo thì chắc chắn sai, bước kiểm tra sẽ loại
-                await target.WriteAsync(buffer.AsMemory(0, read), cancel);
-                progress.Report(done);
+                var before = target.Position;
+                progress.Report(new(before));
+                try
+                {
+                    if (await ReceiveAsync(release, target, canResume, progress, cancel)) continue;
+                    target.SetLength(0); // máy chủ không cho tải tiếp, đành tải lại từ đầu
+                    canResume = false;
+                }
+                catch (ConnectionLostException)
+                {
+                    if (target.Position > before) failures = 0;
+                    if (failures >= Waits.Count) throw new ToolException(T("Mất kết nối khi đang tải. Phần đã tải được giữ lại, khi có mạng hãy bấm Tải tiếp ở cột trái."));
+                    progress.Report(new(target.Position, Waiting: true));
+                    await _wait(Waits[failures++], cancel);
+                }
             }
         }
-        catch (Exception e) when (IsNetwork(e, cancel)) { throw new ToolException(T("Mất kết nối khi đang tải. Hãy kiểm tra mạng rồi thử lại.")); }
+        File.Move(part, file, overwrite: true); // bước kiểm tra mã SHA-256 sẽ loại nếu có gì sai
     }
 
+    /// <summary>Một lần kết nối, nhận tới khi hết. Trả về false nếu máy chủ không gửi đúng phần còn thiếu.</summary>
+    private async Task<bool> ReceiveAsync(AppRelease release, FileStream target, bool canResume, IProgress<DownloadProgress> progress, CancellationToken cancel)
+    {
+        using var idle = CancellationTokenSource.CreateLinkedTokenSource(cancel); // mạng đứng im quá lâu thì coi như mất, chậm mà vẫn chạy thì chờ
+        using var request = new HttpRequestMessage(HttpMethod.Get, release.Installer);
+        var start = canResume ? target.Position : 0;
+        if (start > 0) request.Headers.Range = new RangeHeaderValue(start, null);
+
+        using var response = await Network(() => _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel), cancel);
+        if (response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable) return false;
+        if ((int)response.StatusCode >= 500) throw new ConnectionLostException();
+        if (!response.IsSuccessStatusCode) throw Busy(response);
+        if (response.StatusCode == HttpStatusCode.PartialContent)
+        {
+            if (response.Content.Headers.ContentRange is not { } range || range.From != start || (range.Length ?? release.Size) != release.Size) return false;
+        }
+        else target.SetLength(0); // gửi lại cả file
+
+        await using var source = await Network(() => response.Content.ReadAsStreamAsync(cancel), cancel);
+        var buffer = new byte[1 << 17];
+        while (target.Position < release.Size)
+        {
+            idle.CancelAfter(Stall);
+            var read = await Network(() => source.ReadAsync(buffer, idle.Token).AsTask(), cancel);
+            if (read == 0) throw new ConnectionLostException();
+            await target.WriteAsync(buffer.AsMemory(0, read), cancel);
+            progress.Report(new(target.Position));
+        }
+        return true;
+    }
+
+    private sealed class ConnectionLostException : Exception;
+
+    /// <summary>Chỉ bọc các bước dùng mạng, để lỗi ghi đĩa không bị hiểu nhầm là mất mạng.</summary>
+    private static async Task<TResult> Network<TResult>(Func<Task<TResult>> step, CancellationToken cancel)
+    {
+        try { return await step(); }
+        catch (Exception e) when (e is IOException || IsNetwork(e, cancel)) { throw new ConnectionLostException(); }
+    }
     private static ToolException Busy(HttpResponseMessage response) => new(T($"GitHub chưa trả lời được (mã {(int)response.StatusCode}). Hãy thử lại sau."));
 
     /// <summary>Hết giờ cũng ném OperationCanceledException, chỉ khác ở chỗ người dùng không bấm Hủy.</summary>
@@ -124,6 +180,9 @@ public sealed partial class GitHubUpdates(HttpMessageHandler? handler = null) : 
 
 public static class UpdateFile
 {
+    /// <summary>File đang tải dở. Tên có mã của bộ cài, nên không bao giờ ghép nhầm hai bản khác nhau.</summary>
+    public static string Partial(string file, AppRelease release) => $"{file}.{release.Sha256[..12]}.part";
+
     /// <summary>
     /// Kiểm tra bộ cài đúng dung lượng và mã SHA-256, rồi giữ file mở để không chương trình nào sửa được cho tới lúc chạy.
     /// Sai thì xóa file và ném ToolException.
@@ -150,7 +209,7 @@ public static class UpdateFile
         : ["/SP-", "/SILENT", "/NORESTART", $"/LANG={language}"];
 }
 
-public enum MockUpdate { None, Available, BadFile, Offline }
+public enum MockUpdate { None, Available, BadFile, Drops, Offline }
 
 /// <summary>Bản mới giả, không dùng mạng.</summary>
 public sealed class MockUpdates : IUpdateSource
@@ -168,18 +227,30 @@ public sealed class MockUpdates : IUpdateSource
             "## English\n\n- **New** feature for this simulation\n- Faster start\n\n## Tiếng Việt\n\n- Chức năng **mới** của bản giả lập\n- Mở nhanh hơn\n"))
     };
 
-    public async Task DownloadAsync(AppRelease release, string file, IProgress<long> progress, CancellationToken cancel)
+    public async Task DownloadAsync(AppRelease release, string file, IProgress<DownloadProgress> progress, CancellationToken cancel)
     {
         const int Steps = 16;
-        await using var target = new FileStream(file, FileMode.Create);
-        for (var i = 1; i <= Steps; i++)
+        var part = UpdateFile.Partial(file, release);
+        await using (var target = new FileStream(part, FileMode.OpenOrCreate))
         {
-            await Task.Delay(Step, cancel);
-            await target.WriteAsync(Content.AsMemory(0, Content.Length / Steps), cancel);
-            progress.Report(target.Position);
+            target.Seek(0, SeekOrigin.End);
+            var resumed = target.Position > 0;
+            while (target.Position < Content.Length)
+            {
+                await Task.Delay(Step, cancel);
+                await target.WriteAsync(Content.AsMemory(0, Content.Length / Steps), cancel);
+                progress.Report(new(target.Position));
+                if (Scenario != MockUpdate.Drops || resumed || target.Position < Content.Length / 2) continue;
+                progress.Report(new(target.Position, Waiting: true));
+                await Task.Delay(Step * 12, cancel);
+                throw new ToolException(T("Mất kết nối khi đang tải. Phần đã tải được giữ lại, khi có mạng hãy bấm Tải tiếp ở cột trái."));
+            }
+            if (Scenario == MockUpdate.BadFile)
+            {
+                target.Position = 0;
+                target.WriteByte(1);
+            }
         }
-        if (Scenario != MockUpdate.BadFile) return;
-        target.Position = 0;
-        target.WriteByte(1);
+        File.Move(part, file, overwrite: true);
     }
 }
