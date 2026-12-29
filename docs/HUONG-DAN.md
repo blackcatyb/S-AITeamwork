@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng S-AITeamwork
 
-[Giới thiệu chung / Overview](../README.md)
+[Giới thiệu chung](../README.md) · [English](USER-GUIDE.md)
 
 Ứng dụng Windows giao việc cho Claude, ChatGPT (Codex) và Google Antigravity. AI làm trực tiếp trên một thư mục trong máy bạn.
 

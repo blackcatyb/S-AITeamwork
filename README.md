@@ -39,6 +39,8 @@ It drives the official command-line tools from Anthropic, OpenAI and Google with
 
 > The installer is not code-signed yet, so Windows SmartScreen may warn you the first time. You can compare the file's SHA-256 with the one on the release page, or build it yourself from this source.
 
+See the [user guide](docs/USER-GUIDE.md) and [version history](docs/USER-GUIDE.md#version-history).
+
 ### Privacy
 
 - You sign in on the provider's own page in your browser. The app never asks for passwords and never reads the tools' sign-in tokens.
@@ -63,7 +65,7 @@ dotnet run --project src/AITeam -- --mock --lang en
 | `src/AITeam/Localization` | English translation table |
 | `tests/AITeam.Tests` | Automated tests |
 | `cai-dat` | Installer script |
-| `docs` | [User guide](docs/HUONG-DAN.md) and [CLI notes](docs/cli-notes.md), both in Vietnamese |
+| `docs` | User guide in [English](docs/USER-GUIDE.md) and [Vietnamese](docs/HUONG-DAN.md), [CLI notes](docs/cli-notes.md) in Vietnamese |
 
 ### Known limits
 
