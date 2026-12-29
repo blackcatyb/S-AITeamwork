@@ -194,11 +194,11 @@ Khi ứng dụng nằm ở khay hệ thống, bấm biểu tượng để mở l
 
 1. Mỗi ngày một lần, ứng dụng hỏi GitHub xem có bản mới không. Có thì cuối cột trái hiện **Có bản mới**. Muốn xem ngay thì bấm **Kiểm tra bản mới** trong **Cài đặt > Giới thiệu**.
 2. Bấm **Cập nhật**. Ứng dụng cho xem có gì mới và dung lượng (khoảng 190 MB). Bạn đồng ý thì mới tải.
-3. Đang tải vẫn làm việc bình thường, bấm **Hủy** được. Mất mạng giữa chừng thì ứng dụng chờ khoảng 10 phút, có mạng lại là tải tiếp phần còn lại. Lâu hơn, hoặc bạn bấm **Hủy** hay tắt ứng dụng, thì phần đã tải được giữ lại một tuần, bấm **Tải tiếp** để tải nốt.
+3. Đang tải vẫn làm việc bình thường, bấm **Hủy** được. Mất mạng giữa chừng thì ứng dụng chờ, có mạng lại là tự tải tiếp phần còn lại. Tắt ứng dụng khi đang tải thì lần mở sau cũng tự tải nốt. Bấm **Hủy** thì ứng dụng thôi tự tải, muốn tải nốt thì bấm **Tải tiếp**. Phần đã tải được giữ lại một tuần. Ứng dụng chỉ tự tải đúng bản bạn đã đồng ý, có bản mới hơn thì hỏi lại.
 
    ![Chờ có mạng trở lại, và nút Tải tiếp](images/resume-vi.png)
 4. Tải xong, ứng dụng so mã SHA-256 của file với mã trên GitHub. Không khớp thì xóa file và không cài.
-5. Ứng dụng đóng lại, cài đè rồi tự mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên. Nếu AI đang làm việc, bạn đang mở một cửa sổ như Cài đặt, hoặc cửa sổ ứng dụng đang ẩn, thì ứng dụng chờ bạn bấm **Cài ngay** và báo bằng thông báo Windows.
+5. Ứng dụng đóng lại, cài đè rồi tự mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên. Nếu AI đang làm việc, bạn đang mở một cửa sổ như Cài đặt, cửa sổ ứng dụng đang ẩn, việc tải kéo dài hơn 15 phút, hoặc phải mở lại ứng dụng mới tải xong, thì ứng dụng chờ bạn bấm **Cài ngay** và báo bằng thông báo Windows.
 
    Đang bận thì chọn **Cài khi thoát**: ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát hẳn, và cài xong không tự mở lại. Đổi ý thì bấm **Cài ngay** hoặc **Thôi, để sau** ở cột trái. Thu nhỏ xuống khay không phải là thoát. Nếu bạn tắt máy mà chưa thoát ứng dụng thì lần này chưa cài, ứng dụng vẫn nhớ lựa chọn cho lần thoát sau.
 
@@ -262,6 +262,11 @@ Cũng chưa thử với AI thật: vòng sửa lỗi sau rà soát, bấm Dừng
 Nút **Cài tự động** và bước cài công cụ trong bộ cài mới thử bằng giả lập; riêng việc đọc số MB và hủy khi đang tải đã thử với một gói winget thật. Các bước dành cho máy không có winget cũng mới thử bằng giả lập. Việc xem bản mới của công cụ AI đã thử với winget thật, còn nút **Cập nhật** trên thẻ công cụ mới thử bằng giả lập.
 
 ## Lịch sử cập nhật
+
+**1.24.0** (29/12/2026)
+- Tự tải nốt bản mới bạn đã đồng ý: có mạng lại hoặc mở lại ứng dụng là tải tiếp, không cần bấm. Ứng dụng chờ mạng bao lâu cũng được, không báo lỗi sau 10 phút nữa.
+- Mở lại rồi mới tải xong, hoặc tải lâu hơn 15 phút, thì ứng dụng báo và chờ bạn bấm **Cài ngay**, không tự đóng.
+- Bấm **Hủy** thì thôi tự tải, và bản mới hơn vẫn phải hỏi lại bạn.
 
 **1.23.0** (29/12/2026)
 - Tải nối tiếp bản mới: mất mạng giữa chừng thì ứng dụng tự chờ rồi tải tiếp phần còn lại, không tải lại từ đầu.

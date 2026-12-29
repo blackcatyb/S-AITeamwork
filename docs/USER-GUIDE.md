@@ -217,11 +217,11 @@ When the app is in the system tray, click its icon to open it, or right-click an
 
 1. Once a day, the app asks GitHub whether there is a new version. If there is one, a notice appears at the bottom of the left column. To check right away, click **Check for updates** in **Settings > About**.
 2. Click **Update**. The app shows what is new and the download size (about 190 MB). Nothing is downloaded until you agree.
-3. You can keep working during the download, or click **Cancel**. If the connection drops, the app waits for about 10 minutes and downloads the rest as soon as you are back online. If it takes longer, or if you click **Cancel** or close the app, the part already downloaded is kept for a week. Click **Resume** to download the rest.
+3. You can keep working during the download, or click **Cancel**. If the connection drops, the app waits and downloads the rest by itself as soon as you are back online. If you close the app during the download, it finishes the next time you open it. If you click **Cancel**, the app stops, and you can click **Resume** to download the rest. The part already downloaded is kept for a week. Only the version you agreed to is downloaded this way; the app asks again for a newer one.
 
    ![Waiting for the connection, and the Resume button](images/resume-en.png)
 4. After the download, the app compares the file's SHA-256 with the one on GitHub. If they don't match, the file is deleted and nothing is installed.
-5. The app closes, installs the update and opens again. Your projects, chats and settings are kept. If an AI is working, a window such as Settings is open, or the app window is hidden, the app waits for you to click **Install now** and tells you with a Windows notification.
+5. The app closes, installs the update and opens again. Your projects, chats and settings are kept. If an AI is working, a window such as Settings is open, the app window is hidden, the download took more than 15 minutes, or it finished only after you reopened the app, the app waits for you to click **Install now** and tells you with a Windows notification.
 
    If you are busy, choose **Install on exit**: the app downloads the update now but installs it only when you quit, and does not reopen afterwards. To change your mind, click **Install now** or **No, later** in the left column. Minimizing to the tray does not count as quitting. If you shut down Windows without quitting the app, the update is not installed that time, and your choice is kept for the next time you quit.
 
@@ -285,6 +285,11 @@ Also not tried with real AI: the fix round after a review, clicking Stop partway
 The **Install** button and the tool installation step in the installer have only been tried in simulation, although reading the MB count and canceling a download were tried with a real winget package. The steps for PCs without winget have also only been tried in simulation. Checking for new versions of the AI tools was tried with real winget, while the **Update** button on the tool cards has only been tried in simulation.
 
 ## Version history
+
+**1.24.0** (29 Dec 2026)
+- An update you agreed to finishes downloading by itself when you are back online or reopen the app, with nothing to click. The app waits for the connection as long as it takes, instead of reporting an error after 10 minutes.
+- If the download finishes after reopening, or takes more than 15 minutes, the app tells you and waits for you to click **Install now** instead of closing by itself.
+- Clicking **Cancel** stops this, and a newer version still needs your approval.
 
 **1.23.0** (29 Dec 2026)
 - Update downloads can resume: if the connection drops, the app waits and then downloads only the rest instead of starting over.

@@ -1,5 +1,4 @@
 {
-  "Mất kết nối khi đang tải. Phần đã tải được giữ lại, khi có mạng hãy bấm Tải tiếp ở cột trái.": "The connection was lost during the download. The part already downloaded is kept. When you are back online, click Resume in the left column.",
   "Tải tiếp": "Resume",
   "Mất kết nối ở {0}%, đang chờ để tải tiếp": "Connection lost at {0}%, waiting to resume",
   "Có bản mới {0}, đã tải {1}%": "Update {0} available, {1}% downloaded",
@@ -32,7 +31,7 @@
   "Có bản mới {0}. Đóng cửa sổ này rồi bấm Cập nhật ở cột trái.": "Version {0} is available. Close this window, then click Update in the left column.",
   "Cập nhật lên bản {0}": "Update to version {0}",
   "Có gì mới:\n{0}\n\n": "What is new:\n{0}\n\n",
-  "Ứng dụng sẽ tải {0:0} MB từ GitHub, kiểm tra file, đóng lại, cài đè rồi mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên.\n\nNếu lúc tải xong AI đang làm việc hoặc cửa sổ đang ẩn, ứng dụng sẽ chờ bạn bấm Cài ngay. Chọn Cài khi thoát thì ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát.": "The app will download {0:0} MB from GitHub, check the file, close, install the update and open again. Your projects, chats and settings are kept.\n\nIf an AI is working or the window is hidden when the download finishes, the app waits for you to click Install now. With Install on exit, the app downloads now but installs only when you quit.",
+  "Ứng dụng sẽ tải {0:0} MB từ GitHub, kiểm tra file, đóng lại, cài đè rồi mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên.\n\nNếu lúc tải xong AI đang làm việc hoặc cửa sổ đang ẩn, ứng dụng sẽ chờ bạn bấm Cài ngay. Chọn Cài khi thoát thì ứng dụng tải ngay, nhưng chỉ cài lúc bạn thoát.\n\nMất mạng hay tắt ứng dụng khi đang tải thì ứng dụng sẽ tự tải nốt.": "The app will download {0:0} MB from GitHub, check the file, close, install the update and open again. Your projects, chats and settings are kept.\n\nIf an AI is working or the window is hidden when the download finishes, the app waits for you to click Install now. With Install on exit, the app downloads now but installs only when you quit.\n\nIf you go offline or close the app during the download, the app finishes it by itself later.",
   "Để sau": "Later",
   "Đã tải xong bản {0}. Khi AI làm xong, hãy bấm Cài ngay ở cột trái.": "Version {0} is downloaded. When the AI is done, click Install now in the left column.",
   "Mở trang tải về": "Open download page",

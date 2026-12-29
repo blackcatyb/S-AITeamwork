@@ -51,8 +51,8 @@ public sealed partial class GitHubUpdates(HttpMessageHandler? handler = null, Fu
     private const string Files = "https://github.com/blackcatyb/S-AITeamwork/releases/download/";
     private static readonly TimeSpan Stall = TimeSpan.FromSeconds(30);
 
-    /// <summary>Khoảng nghỉ giữa các lần thử khi mất mạng, tổng cộng khoảng 10 phút. Nhận thêm được dữ liệu thì tính lại từ đầu.</summary>
-    private static readonly IReadOnlyList<TimeSpan> Waits = [.. new[] { 2, 5, 10, 20 }.Concat(Enumerable.Repeat(30, 19)).Select(s => TimeSpan.FromSeconds(s))];
+    /// <summary>Khoảng nghỉ (giây) giữa các lần thử khi mất mạng, lần cuối lặp lại mãi. Nhận thêm được dữ liệu thì tính lại từ đầu.</summary>
+    private static readonly int[] Waits = [2, 5, 10, 20, 30];
 
     private readonly HttpClient _http = Create(handler);
     private readonly Func<TimeSpan, CancellationToken, Task> _wait = wait ?? Task.Delay;
@@ -97,8 +97,8 @@ public sealed partial class GitHubUpdates(HttpMessageHandler? handler = null, Fu
     }
 
     /// <summary>
-    /// Tải vào file .part cạnh <paramref name="file"/>, đủ rồi mới đổi tên. Mất mạng thì chờ rồi tải tiếp phần còn lại.
-    /// Chờ mãi không được, người dùng bấm Hủy hoặc tắt ứng dụng thì file .part vẫn còn, lần gọi sau tải nốt từ đó.
+    /// Tải vào file .part cạnh <paramref name="file"/>, đủ rồi mới đổi tên. Mất mạng thì chờ đến khi có lại rồi tải tiếp phần còn lại.
+    /// Người dùng bấm Hủy hoặc tắt ứng dụng thì file .part vẫn còn, lần gọi sau tải nốt từ đó.
     /// </summary>
     public async Task DownloadAsync(AppRelease release, string file, IProgress<DownloadProgress> progress, CancellationToken cancel)
     {
@@ -120,9 +120,9 @@ public sealed partial class GitHubUpdates(HttpMessageHandler? handler = null, Fu
                 catch (ConnectionLostException)
                 {
                     if (target.Position > before) failures = 0;
-                    if (failures >= Waits.Count) throw new ToolException(T("Mất kết nối khi đang tải. Phần đã tải được giữ lại, khi có mạng hãy bấm Tải tiếp ở cột trái."));
+
                     progress.Report(new(target.Position, Waiting: true));
-                    await _wait(Waits[failures++], cancel);
+                    await _wait(TimeSpan.FromSeconds(Waits[Math.Min(failures++, Waits.Length - 1)]), cancel);
                 }
             }
         }
@@ -243,7 +243,7 @@ public sealed class MockUpdates : IUpdateSource
                 if (Scenario != MockUpdate.Drops || resumed || target.Position < Content.Length / 2) continue;
                 progress.Report(new(target.Position, Waiting: true));
                 await Task.Delay(Step * 12, cancel);
-                throw new ToolException(T("Mất kết nối khi đang tải. Phần đã tải được giữ lại, khi có mạng hãy bấm Tải tiếp ở cột trái."));
+                resumed = true;
             }
             if (Scenario == MockUpdate.BadFile)
             {

@@ -87,23 +87,16 @@ public sealed class AppUpdateTests
     [Theory]
     [InlineData(0, true)]
     [InlineData(1, false)] // sai một byte
-    [InlineData(2, false)] // thiếu hẳn một byte, thử mãi vẫn thiếu
     [InlineData(3, false)] // thừa
     public async Task Chi_nhan_file_dung_tung_byte(int change, bool good)
     {
         using var temp = new TempFolder();
-        byte[] sent = change switch { 1 => [9, .. Setup[1..]], 2 => Setup[..^1], 3 => [.. Setup, 0], _ => Setup };
+        byte[] sent = change switch { 1 => [9, .. Setup[1..]], 3 => [.. Setup, 0], _ => Setup };
         var release = GitHubUpdates.Parse(Json())!;
         var file = Path.Combine(temp.Sub("tải"), release.FileName);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         var download = new GitHubUpdates(new Server(_ => new(HttpStatusCode.OK) { Content = new ByteArrayContent(sent) }), (_, _) => Task.CompletedTask)
             .DownloadAsync(release, file, new Progress<DownloadProgress>(), CancellationToken.None);
-        if (change == 2)
-        {
-            await Assert.ThrowsAsync<ToolException>(() => download);
-            Assert.False(File.Exists(file));
-            return;
-        }
         await download;
         if (!good)
         {
@@ -524,7 +517,7 @@ public sealed class AppUpdateTests
 
     [Theory]
     [InlineData(false)] // người dùng hủy hoặc tắt ứng dụng
-    [InlineData(true)]  // mất mạng quá lâu
+    [InlineData(true)]  // tắt sau khi đã mất mạng cả giờ
     public async Task Dung_giua_chung_thi_lan_sau_tai_not(bool offline)
     {
         using var temp = new TempFolder();
@@ -535,13 +528,11 @@ public sealed class AppUpdateTests
         var first = new GitHubUpdates(new Server(r => count++ == 0 ? Send(r, breakAfter: 120_000) : throw new HttpRequestException()), (time, token) =>
         {
             waited += time;
-            if (!offline) cancel.Cancel();
+            if (!offline || waited > TimeSpan.FromHours(1)) cancel.Cancel(); // tự nó thì chờ mãi, không bỏ cuộc
             token.ThrowIfCancellationRequested();
             return Task.CompletedTask;
         });
-        var error = await Assert.ThrowsAnyAsync<Exception>(() => first.DownloadAsync(release, file, new Reports(), cancel.Token));
-        Assert.Equal(offline, error is ToolException);
-        if (offline) Assert.InRange(waited.TotalMinutes, 9, 12);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first.DownloadAsync(release, file, new Reports(), cancel.Token));
         Assert.False(File.Exists(file));
         Assert.Equal(120_000, new FileInfo(UpdateFile.Partial(file, release)).Length);
 
@@ -588,39 +579,117 @@ public sealed class AppUpdateTests
         UpdateFile.OpenVerified(file, release).Dispose();
     }
 
-    [Fact]
-    public Task Mat_mang_thi_hien_nut_Tai_tiep_ke_ca_sau_khi_mo_lai() => Ui.Run(async () =>
+    // ----- Tự tải tiếp -----
+
+    /// <summary>Đồng ý tải rồi dừng lại đúng lúc mất mạng ở giữa chừng.</summary>
+    private static async Task<AppUpdateViewModel> Halfway(Case one, int answer)
     {
-        using var one = new Case();
         one.Source.Scenario = MockUpdate.Drops;
-        one.Dialogs.Answers["Chưa cập nhật được"] = 1; // Đóng
+        one.Dialogs.Answer = answer;
         var update = one.Open();
         await update.TickAsync();
         update.UpdateCommand.Execute(null);
         await Until(() => update.Text.Contains("đang chờ để tải tiếp"));
+        return update;
+    }
+
+    private static async Task CloseApp(AppUpdateViewModel update)
+    {
+        update.Close();
         await Idle(update);
+    }
+
+    [Fact]
+    public Task Co_mang_lai_thi_tu_tai_not_roi_cai() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        await Idle(await Halfway(one, answer: 0));
+        Assert.Single(one.Dialogs.Asked); // không hỏi thêm, không báo lỗi
+        Assert.Single(one.Dialogs.Installers);
+    });
+
+    [Fact]
+    public Task Cho_mang_qua_lau_thi_tai_xong_khong_tu_dong_ung_dung() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        var update = await Halfway(one, answer: 0);
+        one.Now += TimeSpan.FromHours(1);
+        await Idle(update);
+        Assert.Empty(one.Dialogs.Installers);
+        Assert.Contains("Cài ngay", one.Dialogs.Notified[^1]);
+        Assert.Equal(UpdateStep.Ready, update.Step);
+    });
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)] // vẫn nhớ lựa chọn Cài khi thoát
+    public Task Mo_lai_thi_tu_tai_not_khong_hoi_nhung_khong_tu_cai(int answer, bool onExit) => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        await CloseApp(await Halfway(one, answer));
+        one.Settings.NotifyNewVersion = false; // tắt thông báo bản mới thì việc đã đồng ý vẫn làm nốt
+        var update = one.Open();
+        await update.TickAsync();
+        Assert.Equal((UpdateStep.Ready, onExit), (update.Step, update.WillInstallOnExit));
+        Assert.Single(one.Dialogs.Asked);
+        Assert.Empty(one.Dialogs.Installers);
+        Assert.Single(Directory.GetFiles(one.Paths.Updates));
+    });
+
+    [Fact]
+    public Task Bam_Huy_thi_khong_tu_tai_nua_nhung_van_tai_tiep_duoc() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        var update = await Halfway(one, answer: 0);
+        update.CancelCommand.Execute(null);
+        await Idle(update);
+        await update.TickAsync();
+        update = one.Open();
+        await update.TickAsync();
         Assert.Equal((UpdateStep.Available, "Tải tiếp"), (update.Step, update.ButtonText));
         Assert.Contains("50%", update.Text);
-
-        update = one.Open(); // tắt rồi mở lại
-        await update.TickAsync();
-        Assert.Equal("Tải tiếp", update.ButtonText);
         await Click(update);
         Assert.Contains("đã tải 50%", one.Dialogs.Messages[^1]);
-        Assert.Contains("tải 1 MB", one.Dialogs.Messages[^1]);
         Assert.Single(one.Dialogs.Installers);
-        Assert.Single(Directory.GetFiles(one.Paths.Updates));
+    });
+
+    [Fact]
+    public Task Co_ban_moi_hon_thi_khong_tu_tai_ban_chua_dong_y() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        await CloseApp(await Halfway(one, answer: 0));
+        var json = File.ReadAllText(one.Paths.UpdateState); // như thể bản đã đồng ý là một bản khác
+        var agreed = JsonLines.TryParse(json, out var root) ? root.GetText("agreed")! : "";
+        File.WriteAllText(one.Paths.UpdateState, json.Replace($"\"agreed\": \"{agreed}\"", $"\"agreed\": \"{new string('0', 64)}\""));
+        one.Now += TimeSpan.FromDays(2);
+        var update = one.Open();
+        await update.TickAsync();
+        Assert.Equal(UpdateStep.Available, update.Step);
+        Assert.DoesNotContain(new string('0', 64), File.ReadAllText(one.Paths.UpdateState));
+        Assert.Single(one.Dialogs.Asked);
+    });
+
+    [Fact]
+    public Task Tu_tai_not_ma_file_hong_thi_bao_mot_lan_roi_thoi() => Ui.Run(async () =>
+    {
+        using var one = new Case();
+        await CloseApp(await Halfway(one, answer: 0));
+        one.Source.Scenario = MockUpdate.BadFile;
+        one.Dialogs.Answers["Chưa cập nhật được"] = 1;
+        var update = one.Open();
+        await update.TickAsync();
+        await update.TickAsync();
+        Assert.Single(one.Dialogs.Asked, "Chưa cập nhật được");
+        Assert.Equal((UpdateStep.Available, "Cập nhật"), (update.Step, update.ButtonText));
     });
 
     [Fact]
     public Task Phan_tai_do_cua_ban_khac_hoac_qua_cu_thi_don() => Ui.Run(async () =>
     {
         using var one = new Case();
-        one.Source.Scenario = MockUpdate.Drops;
-        one.Dialogs.Answers["Chưa cập nhật được"] = 1;
-        var update = one.Open();
-        await update.TickAsync();
-        await Click(update);
+        var update = await Halfway(one, answer: 0);
+        update.CancelCommand.Execute(null);
+        await Idle(update);
         var part = Assert.Single(Directory.GetFiles(one.Paths.Updates));
         var other = Path.Combine(one.Paths.Updates, "S-AITeamwork-Setup-98.0.0.exe.abc.part");
         File.WriteAllText(other, "cũ");
