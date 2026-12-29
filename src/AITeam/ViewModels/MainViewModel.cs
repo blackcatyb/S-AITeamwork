@@ -154,6 +154,18 @@ public sealed class MainViewModel : ObservableObject
         await AddProjectAsync(created.Folder, created.Name);
     }
 
+    /// <summary>Lần mở đầu sau khi cập nhật thì hiện tóm tắt thay đổi. Gọi khi cửa sổ đã hiện; những lần sau không làm gì.</summary>
+    public void ShowWhatsNew()
+    {
+        var (previous, current) = (Settings.LastVersion, AboutInfo.Version);
+        if (previous == current) return;
+        Settings.LastVersion = current;
+        SaveSettings();
+        if (previous is null && !Settings.PrivacyNoticeShown && _allProjects.Count == 0) return; // người mới, không phải vừa nâng cấp
+        if (VersionHistory.Summary(VersionHistory.Load(L.IsEnglish), previous, current) is { } text)
+            _dialogs.ShowText(T($"Có gì mới trong S-AITeamwork {current}"), text);
+    }
+
     /// <summary>Mở trang hướng dẫn trên GitHub, theo ngôn ngữ đang dùng.</summary>
     private void OpenGuide()
     {

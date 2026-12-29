@@ -220,6 +220,9 @@ When the app is in the system tray, click its icon to open it, or right-click an
 3. You can keep working during the download, or click **Cancel**.
 4. After the download, the app compares the file's SHA-256 with the one on GitHub. If they don't match, the file is deleted and nothing is installed.
 5. The app closes, installs the update and opens again. Your projects, chats and settings are kept. If an AI is working, or a window such as Settings is open, the app waits for you to click **Install now**.
+6. The first time the app opens after an update, it shows a summary of the changes, including versions you skipped. This window appears only once. To read it again, open the [Version history](#version-history).
+
+   ![Summary of changes after an update](images/whats-new-en.png)
 
 - To stop the notices, clear **Tell me when a new version of S-AITeamwork is available** in **Settings > General**. The app then no longer asks GitHub by itself.
 - If you use a separate copy of `S-AITeamwork.exe` that was not installed, the app opens the normal installer so you can choose the folder. The old file stays where it is; use the new shortcut from then on.
@@ -274,6 +277,10 @@ Also not tried with real AI: the fix round after a review, clicking Stop partway
 The **Install** button and the tool installation step in the installer have only been tried in simulation, although reading the MB count and canceling a download were tried with a real winget package. The steps for PCs without winget have also only been tried in simulation. Checking for new versions of the AI tools was tried with real winget, while the **Update** button on the tool cards has only been tried in simulation.
 
 ## Version history
+
+**1.20.0** (29 Dec 2026)
+- After an update, the first start shows a summary of the changes, including versions you skipped.
+- The reading window now fits the length of its text.
 
 **1.19.0** (29 Dec 2026)
 - The app tells you when a new version of S-AITeamwork is on GitHub. Click **Update** and it downloads the installer, checks the file, installs it and opens again.

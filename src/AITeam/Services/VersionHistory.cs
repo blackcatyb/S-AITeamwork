@@ -1,0 +1,56 @@
+using System.IO;
+using System.Text.RegularExpressions;
+
+namespace AITeam.Services;
+
+/// <param name="Lines">Các gạch đầu dòng, giữ nguyên Markdown.</param>
+public sealed record VersionNotes(Version Version, string Date, IReadOnlyList<string> Lines);
+
+/// <summary>
+/// Lịch sử cập nhật, lấy từ chính hai file hướng dẫn trong thư mục docs (được nhúng vào ứng dụng lúc build).
+/// Ra bản mới thì chỉ cần viết ở đó. Mỗi bản có dạng "**1.20.0** (ngày)" rồi tới các dòng "- ".
+/// </summary>
+public static partial class VersionHistory
+{
+    private const int Most = 5;
+
+    /// <summary>Mới nhất đứng đầu.</summary>
+    public static IReadOnlyList<VersionNotes> Load(bool english)
+    {
+        using var source = typeof(VersionHistory).Assembly.GetManifestResourceStream(english ? "USER-GUIDE.md" : "HUONG-DAN.md")!;
+        using var reader = new StreamReader(source);
+        return Parse(reader.ReadToEnd(), english);
+    }
+
+    public static IReadOnlyList<VersionNotes> Parse(string guide, bool english)
+    {
+        var result = new List<VersionNotes>();
+        var lines = guide.Replace("\r", "").Split('\n')
+            .SkipWhile(l => l != (english ? "## Version history" : "## Lịch sử cập nhật")).Skip(1)
+            .TakeWhile(l => !l.StartsWith("## "));
+        List<string>? current = null;
+        foreach (var line in lines)
+        {
+            if (Title().Match(line) is { Success: true } title)
+                result.Add(new VersionNotes(Version.Parse(title.Groups[1].Value), title.Groups[2].Value, current = []));
+            else if (line.StartsWith("- ")) current?.Add(line);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Tóm tắt cho lần mở đầu sau khi cập nhật, dạng Markdown, gồm cả những bản bị bỏ qua ở giữa. Không có gì để hiện thì trả về null.
+    /// </summary>
+    /// <param name="previous">Bản dùng lần trước. Null khi bản đó chưa biết ghi lại số của mình, lúc đó chỉ hiện bản hiện tại.</param>
+    public static string? Summary(IReadOnlyList<VersionNotes> history, string? previous, string current)
+    {
+        if (!Version.TryParse(current, out var now)) return null;
+        var before = Version.TryParse(previous, out var old) ? old : null;
+        var news = history.Where(v => v.Lines.Count > 0 && (before is null ? v.Version == now : v.Version > before && v.Version <= now)).ToList();
+        if (news.Count == 0) return null;
+        var text = string.Join("\n\n", news.Take(Most).Select(v => $"### {T($"Bản {v.Version}")} {v.Date}\n{string.Join('\n', v.Lines)}"));
+        return news.Count > Most ? text + "\n\n" + T("Các bản cũ hơn có trong mục Lịch sử cập nhật của hướng dẫn sử dụng.") : text;
+    }
+
+    [GeneratedRegex(@"^\*\*(\d+\.\d+\.\d+)\*\*\s*(\([^)]*\))?")] private static partial Regex Title();
+}

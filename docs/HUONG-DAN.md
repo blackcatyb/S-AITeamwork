@@ -197,6 +197,9 @@ Khi ứng dụng nằm ở khay hệ thống, bấm biểu tượng để mở l
 3. Đang tải vẫn làm việc bình thường, bấm **Hủy** được.
 4. Tải xong, ứng dụng so mã SHA-256 của file với mã trên GitHub. Không khớp thì xóa file và không cài.
 5. Ứng dụng đóng lại, cài đè rồi tự mở lên. Dự án, trò chuyện và cài đặt được giữ nguyên. Nếu AI đang làm việc, hoặc bạn đang mở một cửa sổ như Cài đặt, thì ứng dụng chờ bạn bấm **Cài ngay**.
+6. Lần mở đầu sau khi cập nhật, ứng dụng hiện tóm tắt những thay đổi, gồm cả các bản bạn đã bỏ qua ở giữa. Cửa sổ này chỉ hiện một lần. Muốn xem lại thì mở mục [Lịch sử cập nhật](#lịch-sử-cập-nhật).
+
+   ![Tóm tắt thay đổi sau khi cập nhật](images/whats-new-vi.png)
 
 - Không muốn được báo: bỏ dấu **Báo khi S-AITeamwork có bản mới** trong **Cài đặt > Chung**. Khi đó ứng dụng không tự hỏi GitHub nữa.
 - Đang dùng file `S-AITeamwork.exe` chép riêng, không qua bộ cài: ứng dụng mở bộ cài như bình thường để bạn chọn nơi cài. File cũ vẫn nằm chỗ cũ, sau đó hãy mở bằng lối tắt mới.
@@ -251,6 +254,10 @@ Cũng chưa thử với AI thật: vòng sửa lỗi sau rà soát, bấm Dừng
 Nút **Cài tự động** và bước cài công cụ trong bộ cài mới thử bằng giả lập; riêng việc đọc số MB và hủy khi đang tải đã thử với một gói winget thật. Các bước dành cho máy không có winget cũng mới thử bằng giả lập. Việc xem bản mới của công cụ AI đã thử với winget thật, còn nút **Cập nhật** trên thẻ công cụ mới thử bằng giả lập.
 
 ## Lịch sử cập nhật
+
+**1.20.0** (29/12/2026)
+- Cập nhật xong, lần mở đầu hiện tóm tắt những thay đổi, gồm cả các bản bạn đã bỏ qua ở giữa.
+- Cửa sổ đọc nội dung tự vừa với độ dài của bài.
 
 **1.19.0** (29/12/2026)
 - Báo khi S-AITeamwork có bản mới trên GitHub. Bấm **Cập nhật** thì ứng dụng mới tải, kiểm tra file, cài đè rồi tự mở lại.

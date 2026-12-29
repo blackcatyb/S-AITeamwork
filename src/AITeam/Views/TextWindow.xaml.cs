@@ -10,5 +10,10 @@ public partial class TextWindow : Window
         InitializeComponent();
         Title = title;
         Body.Text = markdown;
+        ContentRendered += (_, _) => // chỉ vừa khít nội dung lúc mở, sau đó kéo to nhỏ tùy ý
+        {
+            SizeToContent = SizeToContent.Manual;
+            MaxHeight = double.PositiveInfinity;
+        };
     }
 }

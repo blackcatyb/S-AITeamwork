@@ -37,6 +37,9 @@
     <EmbeddedResource Include="Localization\en.json" LogicalName="en.json" />
     <Resource Include="logo.png" />
     <EmbeddedResource Include="models.default.json" LogicalName="models.default.json" />
+    <!-- Phần lịch sử cập nhật trong hai file này hiện ở lần mở đầu sau khi cập nhật, xem VersionHistory. -->
+    <EmbeddedResource Include="..\..\docs\HUONG-DAN.md" LogicalName="HUONG-DAN.md" />
+    <EmbeddedResource Include="..\..\docs\USER-GUIDE.md" LogicalName="USER-GUIDE.md" />
     <InternalsVisibleTo Include="AITeam.Tests" />
   </ItemGroup>
 

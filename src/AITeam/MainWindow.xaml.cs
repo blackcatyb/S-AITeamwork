@@ -68,7 +68,9 @@ public partial class MainWindow : Window
         _started = true;
         _saveTimer.Start();
         _ageTimer.Start();
-        await _main.StartAsync();
+        var starting = _main.StartAsync();
+        if (!_hidden) _main.ShowWhatsNew(); // đang nằm dưới khay thì chờ đến khi mở cửa sổ
+        await starting;
     }
 
     private bool UsesTray => _main.Settings.MinimizeToTray || _main.Settings.KeepRunning;
@@ -94,6 +96,7 @@ public partial class MainWindow : Window
         Activate();
         UpdateTray();
         WindowActivator.Activate(new WindowInteropHelper(this).Handle);
+        if (_started) _main.ShowWhatsNew();
     }
 
     public void TellFromTray(string text) => _tray.Tell(text);

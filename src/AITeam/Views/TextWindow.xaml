@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:AITeam.Localization"
         xmlns:v="clr-namespace:AITeam.Views"
-        Width="680" Height="600" MinWidth="420" MinHeight="300" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Width="680" SizeToContent="Height" MaxHeight="600" MinWidth="420" MinHeight="220" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI" FontSize="14"
         Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <DockPanel Margin="16">

@@ -13,6 +13,11 @@ $new = switch ($Phan) {
     default { "$($old.Major).$($old.Minor).$($old.Build + 1)" }
 }
 
+# Lan mo dau sau khi cap nhat, ung dung hien phan nay cho nguoi dung.
+foreach ($guide in 'docs\HUONG-DAN.md', 'docs\USER-GUIDE.md') {
+    if (-not [IO.File]::ReadAllText((Join-Path $PSScriptRoot $guide)).Contains("**$new** (")) { Write-Warning "Chua viet thay doi cua ban $new trong $guide, nguoi dung cap nhat xong se khong thay co gi moi." }
+}
+
 dotnet test --nologo -v q --blame-hang-timeout 40s
 if ($LASTEXITCODE -ne 0) { throw 'Kiem thu chua dat, khong xuat ban.' }
 

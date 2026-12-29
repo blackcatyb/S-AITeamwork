@@ -85,7 +85,12 @@ internal sealed class FakeDialogs : IDialogs
     public List<string> Notified { get; } = [];
     public void Notify(string text) => Notified.Add(text);
     public string? Shown { get; private set; }
-    public void ShowText(string title, string markdown) => Shown = markdown;
+    public List<string> Texts { get; } = [];
+    public void ShowText(string title, string markdown)
+    {
+        Shown = markdown;
+        Texts.Add(title + "\n" + markdown);
+    }
 
     /// <summary>Việc người dùng làm trong cửa sổ sửa phân công. Null nghĩa là bấm Hủy.</summary>
     public Action<TeamEditViewModel>? EditingTeam { get; set; }

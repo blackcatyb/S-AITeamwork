@@ -177,6 +177,9 @@ public sealed class AppSettings
     /// <summary>Thông báo của Windows khi một AI hết hạn mức và khi việc dở được làm tiếp xong.</summary>
     public bool NotifyQuota { get; set; } = true;
 
+    /// <summary>Phiên bản ở lần mở gần nhất, để biết khi nào vừa cập nhật xong. Null với bản trước 1.20.0 hoặc khi mới cài.</summary>
+    public string? LastVersion { get; set; }
+
     /// <summary>Mỗi ngày hỏi GitHub một lần xem ứng dụng có bản mới không. Chỉ báo, không tự tải.</summary>
     public bool NotifyNewVersion { get; set; } = true;
 

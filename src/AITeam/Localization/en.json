@@ -1,4 +1,7 @@
 {
+  "Bản {0}": "Version {0}",
+  "Các bản cũ hơn có trong mục Lịch sử cập nhật của hướng dẫn sử dụng.": "Older versions are listed under Version history in the user guide.",
+  "Có gì mới trong S-AITeamwork {0}": "What is new in S-AITeamwork {0}",
   "Không kết nối được GitHub. Hãy kiểm tra mạng rồi thử lại.": "Could not reach GitHub. Check your internet connection and try again.",
   "Mất kết nối khi đang tải. Hãy kiểm tra mạng rồi thử lại.": "The connection was lost while downloading. Check your internet connection and try again.",
   "GitHub chưa trả lời được (mã {0}). Hãy thử lại sau.": "GitHub could not answer (code {0}). Try again later.",
