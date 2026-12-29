@@ -1,0 +1,133 @@
+<Window x:Class="AITeam.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AITeam.Localization"
+        xmlns:v="clr-namespace:AITeam.Views"
+        Title="{Binding WindowTitle}" Width="1240" Height="780" MinWidth="900" MinHeight="500"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+        Foreground="{DynamicResource TextFillColorPrimaryBrush}" UseLayoutRounding="True">
+    <DockPanel x:Name="Root" SizeChanged="ColumnsResized">
+        <Border DockPanel.Dock="Top" Visibility="{Binding IsMock, Converter={StaticResource ShowIf}}"
+                Background="{DynamicResource SystemFillColorCautionBackgroundBrush}" Padding="14,6">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{l:T 'Chọn tình huống'}" Style="{StaticResource LinkButton}" Margin="0" Click="ShowScenarios"/>
+                <TextBlock Text="{l:T 'Giả lập: không gọi AI thật và không tốn hạn mức.'}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            </DockPanel>
+        </Border>
+
+        <Grid x:Name="Columns">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftColumn" Width="260"/>
+                <ColumnDefinition x:Name="MiddleColumn" Width="*"/>
+                <ColumnDefinition x:Name="RightColumn" Width="230"/>
+            </Grid.ColumnDefinitions>
+
+            <v:Sidebar Grid.Column="0" AllowDrop="True" DragOver="SidebarDragOver" Drop="SidebarDrop"/>
+
+            <Border Grid.Column="1" BorderThickness="1,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+                <Grid>
+                    <v:ChatView x:Name="Chat" Visibility="{Binding HasConversation, Converter={StaticResource ShowIf}}"/>
+                    <v:ConnectView Visibility="{Binding ShowConnect, Converter={StaticResource ShowIf}}"/>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420"
+                                Visibility="{Binding ShowPickPlace, Converter={StaticResource ShowIf}}">
+                        <Image Source="logo.png" Width="96" Height="96" Margin="0,0,0,12" RenderOptions.BitmapScalingMode="HighQuality"
+                               AutomationProperties.Name="Logo S-AITeamwork"/>
+                        <TextBlock Text="{l:T 'Chọn nơi làm việc'}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{l:T 'Tạo dự án mới, mở một thư mục có sẵn, hoặc chọn một cuộc trò chuyện ở cột trái.'}"
+                                   Style="{StaticResource Secondary}" FontSize="14" TextAlignment="Center" Margin="0,8,0,16"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Button Content="{l:T 'Dự án mới'}" Command="{Binding NewProjectCommand}" Margin="0,0,8,0"
+                                    Style="{StaticResource VioletButton}"/>
+                            <Button Content="{l:T 'Mở thư mục có sẵn'}" Style="{StaticResource OutlineButton}" Command="{Binding OpenFolderCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <DockPanel Grid.Column="2" Visibility="{Binding ShowFilePanel, Converter={StaticResource ShowIf}}">
+                <TextBlock DockPanel.Dock="Top" Margin="14,16,14,8">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Heading}">
+                            <Setter Property="Text" Value="{l:T 'FILE THAY ĐỔI'}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Current.HasTeam}" Value="True">
+                                    <Setter Property="Text" Value="{l:T 'QUY ƯỚC CHUNG'}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <StackPanel DockPanel.Dock="Bottom" Margin="14">
+                    <Button Content="{l:T 'Mở sản phẩm'}" Style="{StaticResource BlueButton}" Command="{Binding OpenProductCommand}" HorizontalAlignment="Stretch"/>
+                    <Button Content="{l:T 'Mở thư mục'}" Style="{StaticResource BlueSoftButton}" Command="{Binding OpenCurrentFolderCommand}" HorizontalAlignment="Stretch" Margin="0,6,0,0"/>
+                    <Button Content="{l:T 'Hoàn tác'}" Style="{StaticResource AmberSoftButton}" Command="{Binding UndoCommand}" HorizontalAlignment="Stretch" Margin="0,6,0,0"
+                            ToolTip="{l:T 'Đưa thư mục về trước lần chạy gần nhất'}"/>
+                    <TextBlock Text="{Binding UndoHint}" Style="{StaticResource Secondary}" FontSize="12" Margin="0,6,0,0"/>
+                </StackPanel>
+                <!-- Bảng phân công đang chờ duyệt thì hiện quy ước của nó thay cho danh sách file -->
+                <v:ContractView DockPanel.Dock="Top" DataContext="{Binding Current.Team}"/>
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Current.HasTeam}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <TextBlock Text="{l:T 'Chưa có file nào thay đổi.'}" Margin="14,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Current.HasFiles}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ListBox x:Name="FileList" ItemsSource="{Binding Current.Files}" BorderThickness="0" Background="Transparent" Padding="8,0"
+                             AutomationProperties.Name="{l:T 'File thay đổi'}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             MouseDoubleClick="OpenSelectedFile" PreviewKeyDown="FileKeyDown"
+                             Visibility="{Binding Current.HasFiles, Converter={StaticResource ShowIf}, FallbackValue=Collapsed}">
+                        <ListBox.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{l:T 'Mở file'}" Click="OpenSelectedFile"/>
+                                <MenuItem Header="{l:T 'Xem thay đổi'}" Click="ShowSelectedDiff"/>
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource PickRow}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Text}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsHeader}" Value="True">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel ToolTip="{Binding Hint}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding By}" Style="{StaticResource Secondary}" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"
+                                               MaxWidth="76" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </DockPanel>
+
+            <!-- Hai vạch kéo, nằm đè lên đường ngăn cột -->
+            <GridSplitter Grid.Column="0" HorizontalAlignment="Right" Margin="0,0,-3,0" Style="{StaticResource ColumnSplitter}"
+                          AutomationProperties.Name="{l:T 'Đổi độ rộng cột trái'}" DragCompleted="ColumnDragged" KeyUp="ColumnKeyUp" MouseDoubleClick="ResetLeftColumn"/>
+            <GridSplitter Grid.Column="2" HorizontalAlignment="Left" Margin="-1,0,0,0" Style="{StaticResource ColumnSplitter}"
+                          AutomationProperties.Name="{l:T 'Đổi độ rộng cột phải'}" DragCompleted="ColumnDragged" KeyUp="ColumnKeyUp" MouseDoubleClick="ResetRightColumn"
+                          Visibility="{Binding ShowFilePanel, Converter={StaticResource ShowIf}}"/>
+        </Grid>
+    </DockPanel>
+</Window>

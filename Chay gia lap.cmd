@@ -1,0 +1,1 @@
+@start "" "%~dp0publish\S-AITeamwork.exe" --mock

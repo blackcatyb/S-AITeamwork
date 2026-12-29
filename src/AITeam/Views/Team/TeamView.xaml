@@ -1,0 +1,83 @@
+<UserControl x:Class="AITeam.Views.TeamView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AITeam.Localization"
+             xmlns:v="clr-namespace:AITeam.Views">
+    <!-- Khối "Phân công công việc". Dữ liệu là TeamViewModel. -->
+    <UserControl.Resources>
+        <DataTemplate x:Key="Row">
+            <Grid Margin="0,7">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Note}" Style="{StaticResource Secondary}" Visibility="{Binding HasNote, Converter={StaticResource ShowIf}}"/>
+                    <TextBlock Text="{Binding Files}" Style="{StaticResource Secondary}" FontFamily="Consolas" FontSize="12" Margin="0,2,0,0"
+                               Visibility="{Binding HasFiles, Converter={StaticResource ShowIf}}"/>
+                    <TextBlock Text="{Binding Warning}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" Foreground="{DynamicResource LowQuota}"
+                               Visibility="{Binding HasWarning, Converter={StaticResource ShowIf}}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Top" IsEnabled="{Binding DataContext.IsWaiting, RelativeSource={RelativeSource AncestorType={x:Type v:TeamView}}}">
+                    <v:RolePicker DataContext="{Binding Picker}" ButtonStyle="{StaticResource TeamRoleButton}"/>
+                    <StackPanel DataContext="{Binding Backup}">
+                        <StackPanel Margin="0,4,0,0" Visibility="{Binding HasBackup, Converter={StaticResource ShowIf}}">
+                            <v:RolePicker DataContext="{Binding Picker}" ButtonStyle="{StaticResource TeamRoleButton}"/>
+                            <Button Content="{l:T 'Bỏ AI dự phòng'}" Command="{Binding RemoveCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Right" FontSize="12"
+                                    Visibility="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource ShowIf}}"/>
+                        </StackPanel>
+                        <!-- Bảng đã bắt đầu làm thì không chọn thêm được nữa, nên ẩn nút. -->
+                        <StackPanel Visibility="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource ShowIf}}">
+                            <Button Content="{l:T '+ AI dự phòng'}" Command="{Binding AddCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Right" FontSize="12"
+                                    ToolTip="{l:T 'AI này tự làm tiếp phần đang dở khi AI ở trên hết hạn mức, bạn không phải chờ'}"
+                                    Visibility="{Binding CanAdd, Converter={StaticResource ShowIf}}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border Margin="20,8" CornerRadius="8" BorderThickness="1" MaxWidth="760" HorizontalAlignment="Stretch"
+            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        <StackPanel>
+            <Border Padding="16,10" CornerRadius="7,7,0,0" Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                    BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                <StackPanel>
+                    <TextBlock Text="{l:T 'Phân công công việc'}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Secondary}" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Margin="16,12,16,0" Padding="12,8" CornerRadius="5" Background="{DynamicResource AmberSoftFill}"
+                    Visibility="{Binding HasAdvice, Converter={StaticResource ShowIf}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding AdviceText}" TextWrapping="Wrap" Foreground="{DynamicResource AmberSoftText}"/>
+                    <WrapPanel Margin="0,8,0,0" Visibility="{Binding IsWaiting, Converter={StaticResource ShowIf}}">
+                        <Button Content="{Binding SwitchText}" Command="{Binding SwitchCommand}" Style="{StaticResource BlueSoftButton}" Margin="0,0,8,0"
+                                ToolTip="{l:T 'Đưa yêu cầu về ô nhập để bạn xem lại rồi gửi'}"/>
+                        <Button Content="{l:T 'Vẫn chia nhóm'}" Command="{Binding ForceCommand}" Style="{StaticResource OutlineButton}"
+                                ToolTip="{l:T 'Nhờ trưởng nhóm cứ chia, tốn thêm 1 đến 2 lần gọi AI'}"
+                                Visibility="{Binding CanForce, Converter={StaticResource ShowIf}}"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Margin="16,8,16,0" Visibility="{Binding HasParts, Converter={StaticResource ShowIf}}">
+                <ItemsControl ItemsSource="{Binding Parts}" ItemTemplate="{StaticResource Row}" Focusable="False"/>
+                <Border Height="1" Margin="0,4" Background="{DynamicResource DividerStrokeColorDefaultBrush}"/>
+                <ItemsControl ItemsSource="{Binding Steps}" ItemTemplate="{StaticResource Row}" Focusable="False"/>
+                <TextBlock Text="{Binding CallsText}" Style="{StaticResource Secondary}" Margin="0,6,0,0"/>
+            </StackPanel>
+
+            <WrapPanel Margin="16,12,16,12" Visibility="{Binding IsWaiting, Converter={StaticResource ShowIf}}">
+                <Button Content="{l:T 'Bắt đầu làm'}" Command="{Binding StartCommand}" Style="{StaticResource BlueButton}" Margin="0,0,8,0"
+                        Visibility="{Binding HasParts, Converter={StaticResource ShowIf}}"/>
+                <Button Content="{l:T 'Sửa phân công'}" Command="{Binding EditCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,0"
+                        Visibility="{Binding HasParts, Converter={StaticResource ShowIf}}"/>
+                <Button Content="{l:T 'Hủy'}" Command="{Binding CancelCommand}" Style="{StaticResource OutlineButton}" MinWidth="76"/>
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

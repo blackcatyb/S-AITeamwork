@@ -1,0 +1,25 @@
+<UserControl x:Class="AITeam.Views.ContractView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AITeam.Localization"
+             xmlns:v="clr-namespace:AITeam.Views">
+    <!-- Quy ước chung ở cột phải. Dữ liệu là TeamViewModel, hoặc null khi không có bảng nào chờ duyệt. -->
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="14,0">
+            <TextBlock Text="{l:T 'Những thứ các phần dùng chung, để làm riêng mà vẫn ghép khớp.'}" Style="{StaticResource Secondary}" FontSize="12"/>
+            <!-- Không nhận chuột để con lăn cuộn được cả cột -->
+            <v:MarkdownView Text="{Binding ContractText, Mode=OneWay, FallbackValue=''}" BorderThickness="0" Background="Transparent" Padding="0" Margin="-11,4,0,0"
+                            IsHitTestVisible="False" Focusable="False" VerticalScrollBarVisibility="Disabled"/>
+            <Button Content="{l:T 'Xem đầy đủ'}" Command="{Binding ShowContractCommand}" Style="{StaticResource BlueSoftButton}" HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Màu nút cho giao diện tối: nền (Fill), viền (Line) và chữ (Text) -->
+    <SolidColorBrush x:Key="VioletFill" Color="#7C4DEB"/>
+    <SolidColorBrush x:Key="VioletLine" Color="#7C4DEB"/>
+    <SolidColorBrush x:Key="VioletText" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="VioletSoftFill" Color="#2E2350"/>
+    <SolidColorBrush x:Key="VioletSoftLine" Color="#8B6FE0"/>
+    <SolidColorBrush x:Key="VioletSoftText" Color="#D6C8FF"/>
+    <SolidColorBrush x:Key="BlueFill" Color="#2563D0"/>
+    <SolidColorBrush x:Key="BlueLine" Color="#2563D0"/>
+    <SolidColorBrush x:Key="BlueText" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BlueSoftFill" Color="#1B2C4A"/>
+    <SolidColorBrush x:Key="BlueSoftLine" Color="#4E7CC4"/>
+    <SolidColorBrush x:Key="BlueSoftText" Color="#B4CFFB"/>
+    <SolidColorBrush x:Key="PinkSoftFill" Color="#42203A"/>
+    <SolidColorBrush x:Key="PinkSoftLine" Color="#C0609A"/>
+    <SolidColorBrush x:Key="PinkSoftText" Color="#FBC4E0"/>
+    <SolidColorBrush x:Key="GreenSoftFill" Color="#16372A"/>
+    <SolidColorBrush x:Key="GreenSoftLine" Color="#3F9A70"/>
+    <SolidColorBrush x:Key="GreenSoftText" Color="#A9EBC8"/>
+    <SolidColorBrush x:Key="AmberSoftFill" Color="#3D2D12"/>
+    <SolidColorBrush x:Key="AmberSoftLine" Color="#B07B24"/>
+    <SolidColorBrush x:Key="AmberSoftText" Color="#FFD18A"/>
+    <SolidColorBrush x:Key="RedFill" Color="#C93636"/>
+    <SolidColorBrush x:Key="RedLine" Color="#C93636"/>
+    <SolidColorBrush x:Key="RedText" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="OutlineFill" Color="#2B2F2E"/>
+    <SolidColorBrush x:Key="OutlineLine" Color="#6F7975"/>
+    <SolidColorBrush x:Key="OutlineText" Color="#F2F5F4"/>
+    <SolidColorBrush x:Key="DisabledFill" Color="#2A2C2B"/>
+    <SolidColorBrush x:Key="DisabledLine" Color="#3A3D3C"/>
+    <SolidColorBrush x:Key="DisabledText" Color="#949B98"/>
+    <SolidColorBrush x:Key="LinkText" Color="#BDA6FF"/>
+    <SolidColorBrush x:Key="LowQuota" Color="#FFB45C"/>
+</ResourceDictionary>

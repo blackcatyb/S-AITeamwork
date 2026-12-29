@@ -1,0 +1,234 @@
+<Window x:Class="AITeam.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AITeam.Localization"
+        Title="{l:T 'Cài đặt'}" Width="640" Height="620" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Closed="RestoreTheme" FontFamily="Segoe UI" FontSize="14"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="Problem" Style="{StaticResource Secondary}" Margin="4,8,0,0" MinHeight="19"
+                       Opacity="1" Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                <Button Content="{l:T 'Hủy'}" IsCancel="True" Style="{StaticResource OutlineButton}" MinWidth="84"/>
+                <Button Content="{l:T 'Lưu'}" IsDefault="True" Click="Save" MinWidth="84" Margin="8,0,0,0" Style="{StaticResource BlueButton}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <TabControl>
+            <TabItem Header="{l:T 'Chung'}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="Ngôn ngữ / Language" FontWeight="SemiBold"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <RadioButton x:Name="InVietnamese" Content="Tiếng Việt" GroupName="Language" Margin="0,0,24,0"/>
+                            <RadioButton x:Name="InEnglish" Content="English" GroupName="Language"/>
+                        </StackPanel>
+                        <TextBlock Text="{l:T 'Áp dụng cho giao diện và câu trả lời của AI, sau khi mở lại ứng dụng. Trò chuyện cũ giữ nguyên.'}" Style="{StaticResource Secondary}" Margin="0,2,0,0"/>
+
+                        <TextBlock Text="{l:T 'Khởi động và chạy nền'}" FontWeight="SemiBold" Margin="0,24,0,0"/>
+                        <CheckBox x:Name="WithWindows" Content="{l:T 'Tự khởi động cùng Windows'}" Margin="0,4,0,0"/>
+                        <CheckBox x:Name="InTray" Content="{l:T 'Nằm sẵn dưới khay, không hiện cửa sổ'}" Margin="28,0,0,0"
+                                  IsEnabled="{Binding IsChecked, ElementName=WithWindows}"/>
+                        <CheckBox x:Name="ToTray" Content="{l:T 'Bấm nút thu nhỏ thì ẩn xuống khay'}"/>
+                        <CheckBox x:Name="KeepRunning" Content="{l:T 'Bấm nút đóng thì vẫn chạy nền dưới khay'}"/>
+                        <TextBlock Text="{l:T 'Khay là nhóm biểu tượng cạnh đồng hồ. Bấm biểu tượng để mở lại, bấm chuột phải rồi chọn Thoát hẳn để tắt.'}"
+                                   Style="{StaticResource Secondary}" Margin="0,2,0,0"/>
+
+                        <TextBlock Text="{l:T 'Khi gửi tin lúc AI đang làm'}" FontWeight="SemiBold" Margin="0,24,0,0"/>
+                        <RadioButton x:Name="Queues" Content="{l:T 'Chờ lượt: làm xong việc đang chạy rồi mới làm tin nhắn mới'}" GroupName="Gửi tiếp" Margin="0,4,0,0"/>
+                        <RadioButton x:Name="Steers" Content="{l:T 'Chuyển hướng: dừng lại và làm theo tin nhắn mới ngay'}" GroupName="Gửi tiếp"/>
+                        <TextBlock Text="{l:T 'Đang chờ lượt vẫn bấm Chuyển hướng ngay được. Chế độ Chia nhóm luôn chờ lượt.'}" Style="{StaticResource Secondary}" Margin="0,2,0,0"/>
+                        <CheckBox x:Name="Suggests" Content="{l:T 'Gợi ý tin nhắn tiếp theo sau mỗi lần chạy'}" Margin="0,8,0,0"/>
+
+
+                        <TextBlock Text="{l:T 'Nơi lưu dữ liệu'}" FontWeight="SemiBold" Margin="0,24,0,0"/>
+                        <TextBlock Text="{l:T 'Cài đặt, danh sách dự án, trò chuyện và bản sao lưu. File của dự án vẫn nằm trong thư mục dự án.'}"
+                                   Style="{StaticResource Secondary}"/>
+                        <DockPanel Margin="0,8,0,0">
+                            <Button x:Name="ChangeFolder" DockPanel.Dock="Right" Content="{l:T 'Đổi thư mục...'}" Style="{StaticResource BlueSoftButton}" Click="PickDataFolder" Margin="8,0,0,0"/>
+                            <TextBox x:Name="DataFolder" IsReadOnly="True" AutomationProperties.Name="{l:T 'Nơi lưu dữ liệu'}"/>
+                        </DockPanel>
+                        <TextBlock x:Name="FolderNote" Style="{StaticResource Secondary}" Margin="0,6,0,0"/>
+                        <Button Content="{l:T 'Mở thư mục này'}" Click="OpenDataFolder" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="-5,4,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem x:Name="ThemeTab" Header="{l:T 'Giao diện'}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="{l:T 'Nền sáng hoặc tối'}" FontWeight="SemiBold"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <RadioButton Content="{l:T 'Theo Windows'}" IsChecked="{Binding FollowsWindows}" GroupName="Nền" Margin="0,0,24,0"/>
+                            <RadioButton Content="{l:T 'Sáng'}" IsChecked="{Binding IsLight}" GroupName="Nền" Margin="0,0,24,0"/>
+                            <RadioButton Content="{l:T 'Tối'}" IsChecked="{Binding IsDark}" GroupName="Nền"/>
+                        </StackPanel>
+
+                        <TextBlock Text="{l:T 'Chủ đề màu'}" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                        <TextBlock Text="{l:T 'Bấm để xem thử ngay, bấm Lưu để giữ lại.'}" Style="{StaticResource Secondary}"/>
+                        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{l:T 'Chủ đề màu'}" Margin="-4,8,0,0" Padding="0"
+                                 BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <StackPanel Width="130" Margin="4,4,4,8" Background="Transparent" Cursor="Hand">
+                                                    <Border x:Name="Frame" BorderThickness="2" BorderBrush="Transparent" CornerRadius="8" Padding="2">
+                                                        <Border BorderThickness="1" BorderBrush="{DynamicResource OutlineLine}" CornerRadius="5" Height="58" Background="{Binding Background}">
+                                                            <StackPanel VerticalAlignment="Center" Margin="12,0">
+                                                                <Border Height="14" CornerRadius="4" Background="{Binding Main}"/>
+                                                                <Border Height="14" CornerRadius="4" Background="{Binding Action}" Margin="0,6,30,0"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </Border>
+                                                    <TextBlock x:Name="Label" Text="{Binding Name}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource OutlineLine}"/></Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                                        <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+
+                        <ItemsControl ItemsSource="{Binding Colors}" Focusable="False" Margin="0,4,0,0" Visibility="{Binding IsCustom, Converter={StaticResource ShowIf}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <Border Width="44" Height="32" CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource OutlineLine}" Background="{Binding Brush}"/>
+                                        <Button DockPanel.Dock="Right" Content="{l:T 'Đổi màu...'}" Click="PickColor" Style="{StaticResource BlueSoftButton}" Margin="8,0,0,0"
+                                                AutomationProperties.Name="{Binding Name, StringFormat={l:T 'Đổi {0}'}}"/>
+                                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}"/>
+                                            <TextBlock Text="{Binding Hint}" Style="{StaticResource Secondary}" FontSize="12"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="{l:T 'Công cụ AI'}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="{l:T 'Đường dẫn công cụ'}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{l:T 'Để trống thì ứng dụng tự tìm. Chỉ cần chọn khi công cụ đã cài mà không tìm thấy.'}" Style="{StaticResource Secondary}"/>
+                        <ItemsControl x:Name="PathList" Focusable="False" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding Name}" Width="100" VerticalAlignment="Center"/>
+                                        <Button DockPanel.Dock="Right" Content="{l:T 'Chọn...'}" Style="{StaticResource BlueSoftButton}" Click="PickFile" Margin="8,0,0,0"/>
+                                        <TextBox Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Name}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="{l:T 'Danh sách mô hình'}" FontWeight="SemiBold" Margin="0,12,0,0"/>
+                        <TextBlock Text="{l:T 'File models.json trong nơi lưu dữ liệu, dùng khi công cụ không tự liệt kê được mô hình. Sửa xong hãy mở lại ứng dụng.'}"
+                                   Style="{StaticResource Secondary}"/>
+
+                        <TextBlock Text="{l:T 'Giới hạn thời gian'}" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                        <TextBlock Text="{l:T 'Mỗi lượt gọi AI (một bước, hoặc một ảnh) chạy quá số phút này thì tự dừng, từ 1 đến 240.'}" Style="{StaticResource Secondary}"/>
+                        <TextBox x:Name="Minutes" Width="90" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.Name="{l:T 'Giới hạn số phút'}"/>
+
+                        <TextBlock Text="{l:T 'Chế độ Đầy đủ'}" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                        <CheckBox x:Name="AutoRun" Content="{l:T 'Tự chạy sau khi lập kế hoạch, không cần hỏi'}" Margin="0,4,0,0"/>
+                        <DockPanel Margin="0,8,0,0">
+                            <TextBlock Text="{l:T 'Số vòng sửa lỗi tối đa sau khi rà soát (từ 0 đến 3)'}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBox x:Name="Rounds" Width="60" HorizontalAlignment="Left" AutomationProperties.Name="{l:T 'Số vòng sửa lỗi'}"/>
+                        </DockPanel>
+
+                        <TextBlock Text="{l:T 'Khi AI hết hạn mức'}" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                        <CheckBox x:Name="AutoResume" Content="{l:T 'Tự làm tiếp việc dở khi hạn mức được đặt lại'}" Margin="0,4,0,0"/>
+                        <CheckBox x:Name="NotifyQuota" Content="{l:T 'Hiện thông báo của Windows khi hết hạn mức và khi làm tiếp xong'}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem x:Name="BackupTab" Header="{l:T 'Sao lưu'}" Selector.Selected="ShowBackups">
+                <DockPanel Margin="12">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" FontWeight="SemiBold"/>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Secondary}" Margin="0,2,0,8" TextWrapping="Wrap"
+                               Text="{l:T 'Mỗi dự án giữ 5 bản gần nhất. File giống nhau giữa các bản chỉ lưu một lần, nên số cạnh mỗi bản là phần giảm được khi bỏ riêng bản đó.'}"/>
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button DockPanel.Dock="Right" Content="{l:T 'Đưa vào Thùng rác'}" Command="{Binding DiscardCommand}" Style="{StaticResource OutlineButton}"/>
+                        <TextBlock Text="{Binding Selection}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,8,12,8">
+                                        <DockPanel ToolTip="{Binding Project.Folder}">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" FontWeight="SemiBold" Margin="12,0,0,0"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,2,0,0">
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                                        <CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Title}">
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding Note}" Style="{StaticResource Secondary}" FontSize="12"
+                                                                           Visibility="{Binding HasNote, Converter={StaticResource ShowIf}}"/>
+                                                            </StackPanel>
+                                                        </CheckBox>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{l:T 'Giới thiệu'}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="12">
+                        <Image Source="/logo.png" Width="64" Height="64" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,0,12"/>
+                        <ItemsControl x:Name="AboutList" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,12">
+                                        <TextBlock Text="{Binding Name}" Width="150" Style="{StaticResource Secondary}"/>
+                                        <TextBox Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent"
+                                                 Padding="0" MinHeight="0" AutomationProperties.Name="{Binding Name}">
+                                            <TextBox.Template>
+                                                <ControlTemplate TargetType="TextBox">
+                                                    <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalScrollBarVisibility="Disabled"/>
+                                                </ControlTemplate>
+                                            </TextBox.Template>
+                                        </TextBox>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

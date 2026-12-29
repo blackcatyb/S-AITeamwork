@@ -1,0 +1,227 @@
+<UserControl x:Class="AITeam.Views.Sidebar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AITeam.Localization"
+             xmlns:vm="clr-namespace:AITeam.ViewModels"
+             Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}">
+    <UserControl.Resources>
+        <!-- Thanh mảnh cho phần hạn mức còn lại, đổi màu khi sắp hết -->
+        <Style x:Key="QuotaBar" TargetType="ProgressBar">
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="Height" Value="5"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Setter Property="Foreground" Value="{DynamicResource VioletLine}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" CornerRadius="2.5" Background="{DynamicResource TextFillColorPrimaryBrush}" Opacity="0.15"/>
+                            <Border x:Name="PART_Indicator" CornerRadius="2.5" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsLow}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource LowQuota}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate DataType="{x:Type vm:ConversationViewModel}">
+            <Button Command="{Binding SelectCommand}" HorizontalContentAlignment="Stretch" Margin="16,0,0,1" Padding="8,4"
+                    AutomationProperties.Name="{Binding Title}" ToolTip="{Binding Title}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource FlatButton}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <Button.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="{l:T 'Đổi tên'}" Command="{Binding RenameCommand}"/>
+                        <MenuItem Header="{l:T 'Xóa cuộc trò chuyện'}" Command="{Binding DeleteCommand}"/>
+                    </ContextMenu>
+                </Button.ContextMenu>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Style="{StaticResource Secondary}" FontSize="12"
+                               FontWeight="Normal" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:ProjectViewModel}">
+            <StackPanel Margin="0,0,0,6">
+                <Button Command="{Binding ToggleCommand}" Style="{StaticResource FlatButton}" HorizontalContentAlignment="Stretch"
+                        AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Folder}">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{l:T 'Mở thư mục'}" Command="{Binding OpenFolderCommand}"/>
+                            <MenuItem Header="{l:T 'Bỏ khỏi danh sách'}" Command="{Binding RemoveCommand}"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                    <DockPanel>
+                        <TextBlock Text="{Binding Arrow}" Width="16"/>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </Button>
+                <WrapPanel Margin="24,0,0,4" Visibility="{Binding IsMissing, Converter={StaticResource ShowIf}}">
+                    <TextBlock Text="{l:T 'Không tìm thấy thư mục'}" Style="{StaticResource Secondary}" Margin="0,2,12,0"
+                               Opacity="1" Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+                    <Button Content="{l:T 'Chọn lại'}" Command="{Binding RelocateCommand}" Style="{StaticResource LinkButton}"/>
+                </WrapPanel>
+                <StackPanel Visibility="{Binding IsExpanded, Converter={StaticResource ShowIf}}">
+                    <ItemsControl ItemsSource="{Binding Conversations}" Focusable="False"/>
+                    <Button Content="{l:T '+ Trò chuyện mới'}" Command="{Binding NewConversationCommand}" Style="{StaticResource VioletSoftButton}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="16,4,4,2" Padding="10,4"/>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:ToolCardViewModel}">
+            <StackPanel Margin="8,0,8,10">
+                <DockPanel ToolTip="{Binding Tip}">
+                    <Button DockPanel.Dock="Right" Content="{l:T 'Đã đăng nhập ▾'}" Click="OpenAccountMenu" Margin="0" FontSize="12"
+                            AutomationProperties.Name="{Binding Name, StringFormat={l:T 'Tài khoản {0}'}}"
+                            Style="{StaticResource LinkButton}" Visibility="{Binding IsLoggedIn, Converter={StaticResource ShowIf}}">
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{l:T 'Đăng xuất'}" Command="{Binding LogoutCommand}"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding ShortState}" Style="{StaticResource Secondary}" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding QuotaLines}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel ToolTip="{Binding Detail}" Margin="0,3,0,3">
+                                <ProgressBar Value="{Binding Percent, Mode=OneWay, TargetNullValue=0}" Style="{StaticResource QuotaBar}"
+                                             AutomationProperties.Name="{Binding Text}"
+                                             Visibility="{Binding HasBar, Converter={StaticResource ShowIf}}"/>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Reset}" Style="{StaticResource Secondary}" FontSize="12" Margin="6,0,0,0"/>
+                                    <TextBlock Text="{Binding Text}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+                                                <Setter Property="FontSize" Value="12"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsLow}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource LowQuota}"/>
+                                                        <Setter Property="Opacity" Value="1"/>
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DockPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding QuotaNote}" Style="{StaticResource Secondary}" FontSize="12"
+                           Visibility="{Binding HasQuotaNote, Converter={StaticResource ShowIf}}"/>
+
+                <DockPanel Margin="0,2,0,0" Visibility="{Binding HasUpdate, Converter={StaticResource ShowIf}}">
+                    <Button DockPanel.Dock="Right" Content="{l:T 'Cập nhật'}" Command="{Binding UpdateCommand}" Style="{StaticResource LinkButton}" FontSize="12" Margin="6,0,0,0"
+                            AutomationProperties.Name="{Binding Name, StringFormat={l:T 'Cập nhật {0}'}}"/>
+                    <TextBlock Text="{Binding UpdateText}" Style="{StaticResource Secondary}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+
+                <!-- Trang kết nối ở giữa đã có đủ các nút này, nên khi nó đang mở thì ẩn ở đây -->
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding DataContext.ShowConnect, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource Secondary}"
+                               Visibility="{Binding ShowStatusLine, Converter={StaticResource ShowIf}}"/>
+                    <Button Content="{Binding LoginButtonText}" Command="{Binding LoginCommand}" Style="{StaticResource BlueButton}" Margin="0,4,0,0" HorizontalAlignment="Left"
+                            Visibility="{Binding CanLogin, Converter={StaticResource ShowIf}}"/>
+                    <WrapPanel Visibility="{Binding IsBroken, Converter={StaticResource ShowIf}}">
+                        <Button Content="{l:T 'Cài lại'}" Command="{Binding InstallCommand}" Style="{StaticResource BlueButton}" Margin="0,4,6,0"
+                                AutomationProperties.Name="{Binding Name, StringFormat={l:T 'Cài lại {0}'}}"/>
+                        <Button Content="{l:T 'Thử lại'}" Command="{Binding LoginCommand}" Style="{StaticResource OutlineButton}" Margin="0,4,6,0"/>
+                        <Button Content="{l:T 'Hướng dẫn'}" Command="{Binding InstallGuideCommand}" Style="{StaticResource OutlineButton}" Margin="0,4,0,0"/>
+                    </WrapPanel>
+                    <WrapPanel Visibility="{Binding IsNotInstalled, Converter={StaticResource ShowIf}}">
+                        <Button Content="{l:T 'Cài tự động'}" Command="{Binding InstallCommand}" Style="{StaticResource BlueButton}" Margin="0,4,6,0"/>
+                        <Button Content="{l:T 'Hướng dẫn'}" Command="{Binding InstallGuideCommand}" Style="{StaticResource OutlineButton}" Margin="0,4,0,0"/>
+                    </WrapPanel>
+                    <Button Content="{l:T 'Hủy'}" Command="{Binding CancelInstallCommand}" Style="{StaticResource OutlineButton}" Margin="0,4,0,0" HorizontalAlignment="Left"
+                            AutomationProperties.Name="{Binding Name, StringFormat={l:T 'Hủy cài {0}'}}"
+                            Visibility="{Binding IsInstalling, Converter={StaticResource ShowIf}}"/>
+                    <WrapPanel Visibility="{Binding IsWaiting, Converter={StaticResource ShowIf}}">
+                        <Button Content="{l:T 'Mở lại trang'}" Command="{Binding ReopenPageCommand}" Style="{StaticResource BlueSoftButton}" Margin="0,4,6,0"/>
+                        <Button Content="{l:T 'Hủy'}" Command="{Binding CancelLoginCommand}" Style="{StaticResource OutlineButton}" Margin="0,4,0,0"/>
+                    </WrapPanel>
+                    <DockPanel Visibility="{Binding NeedsCode, Converter={StaticResource ShowIf}}" Margin="0,4,0,0">
+                        <Button DockPanel.Dock="Right" Content="{l:T 'Gửi mã'}" Command="{Binding SubmitCodeCommand}" Style="{StaticResource BlueButton}" Margin="6,0,0,0"/>
+                        <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" ToolTip="{l:T 'Dán mã xác nhận từ trình duyệt'}"
+                                 AutomationProperties.Name="{l:T 'Mã xác nhận'}"/>
+                    </DockPanel>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="8,12,4,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="120"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <Button Content="{l:T '+ Dự án mới'}" Command="{Binding NewProjectCommand}" Style="{StaticResource VioletButton}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="4,0,4,6"/>
+            <Button Content="{l:T 'Mở thư mục có sẵn'}" Command="{Binding OpenFolderCommand}" Style="{StaticResource OutlineButton}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="4,0"/>
+            <TextBlock Text="{l:T 'DỰ ÁN'}" Style="{StaticResource Heading}" Margin="8,12,0,4"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding Projects}" Focusable="False"/>
+                <TextBlock Text="{l:T 'Chưa có dự án. Bạn cũng có thể kéo một thư mục vào đây.'}" Margin="8,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Projects.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </ScrollViewer>
+
+        <DockPanel Grid.Row="2" Margin="0,8,0,0" MaxHeight="340">
+            <DockPanel DockPanel.Dock="Top" Margin="8,0,4,4">
+                <Button DockPanel.Dock="Right" Content="{l:T 'Làm mới'}" Command="{Binding RefreshToolsCommand}" Style="{StaticResource LinkButton}"
+                        FontSize="12" Margin="0"/>
+                <TextBlock Text="{l:T 'TÀI KHOẢN VÀ HẠN MỨC'}" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ItemsControl ItemsSource="{Binding Tools}" Focusable="False"/>
+            </ScrollViewer>
+        </DockPanel>
+
+        <Button Grid.Row="3" Content="{l:T 'Cài đặt'}" Command="{Binding SettingsCommand}" Style="{StaticResource FlatButton}"/>
+    </Grid>
+</UserControl>

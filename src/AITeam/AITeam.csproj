@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- Chỉ dùng cho biểu tượng ở khay hệ thống. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Tên file .exe. Mã nguồn và thư mục dữ liệu vẫn dùng tên cũ AITeam, để không mất lịch sử đã lưu. -->
+    <AssemblyName>S-AITeamwork</AssemblyName>
+    <RootNamespace>AITeam</RootNamespace>
+    <!-- Bản build thường không tạo .exe, vì file đó đòi cài .NET và dễ bị mở nhầm. Chỉ "Xuat ban.cmd" mới tạo. -->
+    <UseAppHost Condition="'$(RuntimeIdentifier)' == ''">false</UseAppHost>
+    <Product>S-AITeamwork</Product>
+    <AssemblyTitle>S-AITeamwork</AssemblyTitle>
+    <!-- "Xuat ban.cmd" tự tăng số trong version.txt. -->
+    <Version>$([System.IO.File]::ReadAllText("$(MSBuildThisFileDirectory)version.txt").Trim())</Version>
+    <Company>Vũ Hà Sơn</Company>
+    <Authors>Vũ Hà Sơn</Authors>
+    <Copyright>© 2026 Vũ Hà Sơn. MIT License.</Copyright>
+    <Description>S-AITeamwork - giao việc cho Claude, ChatGPT và Antigravity</Description>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- WPF0001: ThemeMode (theo chế độ sáng/tối của Windows) vẫn được đánh dấu thử nghiệm. WFO0003: cửa sổ là của WPF nên khai báo DPI trong manifest là đúng. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="AITeam.Localization" />
+    <Using Include="AITeam.Localization.L" Static="true" />
+    <EmbeddedResource Include="Localization\en.json" LogicalName="en.json" />
+    <Resource Include="logo.png" />
+    <EmbeddedResource Include="models.default.json" LogicalName="models.default.json" />
+    <InternalsVisibleTo Include="AITeam.Tests" />
+  </ItemGroup>
+
+</Project>

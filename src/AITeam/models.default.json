@@ -1,0 +1,19 @@
+// Danh sách mô hình dùng khi CLI không tự liệt kê được. Bạn sửa được file này, rồi mở lại ứng dụng.
+//   id             tên gửi cho CLI
+//   name           tên hiển thị
+//   efforts        các mức mô hình thật sự hỗ trợ: low, medium, high, xhigh, max. Để trống nếu chưa rõ.
+//   defaultEffort  mức hãng đề xuất
+//   effortNotes    lời lưu ý riêng cho từng mức
+//   effortInName   true nếu mức nằm sẵn trong tên, ví dụ "gemini-4-neon" + "-high"
+{
+  "claude": [
+    { "id": "claude-opus-5-6", "name": "Opus 5.6", "efforts": ["low", "medium", "high", "xhigh", "max"], "defaultEffort": "medium", "effortNotes": { "max": "Mức sử dụng từ 5× trở lên" } },
+    { "id": "claude-sonnet-5-6", "name": "Sonnet 5.6", "efforts": ["low", "medium", "high", "xhigh", "max"], "defaultEffort": "medium" },
+    { "id": "claude-haiku-5-5", "name": "Haiku 5.5", "efforts": ["low", "medium", "high", "xhigh", "max"], "defaultEffort": "medium" }
+  ],
+  "antigravity": [
+    { "id": "gemini-4-neon", "name": "Gemini 4 Neon", "efforts": ["low", "medium", "high", "xhigh"], "defaultEffort": "medium", "effortInName": true },
+    { "id": "gemini-4-hydrogen", "name": "Gemini 4 Hydrogen", "efforts": ["low", "medium", "high", "xhigh"], "defaultEffort": "medium", "effortInName": true },
+    { "id": "gemini-4-carbon", "name": "Gemini 4 Carbon", "efforts": ["low", "medium", "high"], "defaultEffort": "medium", "effortInName": true }
+  ]
+}

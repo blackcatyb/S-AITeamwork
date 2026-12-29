@@ -1,0 +1,13 @@
+<Window x:Class="AITeam.Views.TextWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AITeam.Localization"
+        xmlns:v="clr-namespace:AITeam.Views"
+        Width="680" Height="600" MinWidth="420" MinHeight="300" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <DockPanel Margin="16">
+        <Button DockPanel.Dock="Bottom" Content="{l:T 'Đóng'}" IsCancel="True" IsDefault="True" MinWidth="84" HorizontalAlignment="Right" Margin="0,12,0,0"/>
+        <v:MarkdownView x:Name="Body" BorderThickness="0" Background="Transparent" VerticalScrollBarVisibility="Auto"/>
+    </DockPanel>
+</Window>

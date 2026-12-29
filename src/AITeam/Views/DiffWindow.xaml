@@ -1,0 +1,43 @@
+<Window x:Class="AITeam.Views.DiffWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:AITeam.Localization"
+        Width="860" Height="600" MinWidth="480" MinHeight="300" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <DockPanel Margin="16">
+        <TextBlock x:Name="Note" DockPanel.Dock="Top" Style="{StaticResource Secondary}" Margin="0,0,0,10"/>
+        <Button DockPanel.Dock="Bottom" Content="{l:T 'Đóng'}" IsCancel="True" IsDefault="True" MinWidth="84" HorizontalAlignment="Right" Margin="0,12,0,0"/>
+        <ListBox x:Name="Lines" AutomationProperties.Name="{l:T 'Dòng thêm và dòng xóa'}" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Text}"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Row" Padding="8,1">
+                                    <StackPanel Orientation="Horizontal" TextElement.FontFamily="Consolas" TextElement.FontSize="13"
+                                                TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                                        <TextBlock Text="{Binding Mark}" Width="18"/>
+                                        <TextBlock x:Name="Body" Text="{Binding Text}"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Added">
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Removed">
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Gap">
+                                        <Setter TargetName="Body" Property="Opacity" Value="0.75"/>
+                                    </DataTrigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+        </ListBox>
+    </DockPanel>
+</Window>

@@ -1,0 +1,28 @@
+# Build output
+bin/
+obj/
+publish/
+bo-cai/
+TestResults/
+
+# Codex CLI downloaded by "cai-dat/Lay Codex.ps1"
+cai-dat/goi-kem/
+
+# Editors and local settings
+.vs/
+.vscode/
+.idea/
+.claude/
+*.user
+*.suo
+
+# Secrets and logs
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+*.log
+
+# Personal trial project
+tests/Test Du An/
