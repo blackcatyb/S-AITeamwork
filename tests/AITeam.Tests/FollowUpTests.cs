@@ -59,6 +59,24 @@ public class FollowUpTests
         Assert.DoesNotContain(dialogs.Asked, a => a.Contains("chờ"));
     });
 
+    /// <summary>Lúc chuyển sang việc kế tiếp mà ứng dụng tự coi là rảnh thì việc khác có thể chen vào chạy chồng lên.</summary>
+    [Theory]
+    [InlineData(FollowUp.Queue)]
+    [InlineData(FollowUp.Steer)]
+    public Task Giua_hai_viec_noi_nhau_van_la_dang_ban(FollowUp followUp) => Test(async (main, _, c) =>
+    {
+        main.Settings.FollowUp = followUp;
+        var running = Send(main, "một");
+        await Started(c);
+        var idle = new List<int>();
+        main.PropertyChanged += (_, _) => { if (!main.Runs.IsBusy) idle.Add(Runs(c).Count); };
+        await Send(main, "hai");
+        await running;
+        Assert.Equal(["một", "hai"], Said(c));
+        Assert.NotEmpty(idle);
+        Assert.All(idle, runs => Assert.Equal(2, runs));
+    });
+
     [Fact]
     public Task Dung_thi_tin_gui_tiep_duoc_tam_giu() => Test(async (main, _, c) =>
     {

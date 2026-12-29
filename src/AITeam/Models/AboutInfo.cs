@@ -11,6 +11,11 @@ public static class AboutInfo
     public static string Version =>
         typeof(AboutInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? T("Không rõ");
 
+    private const string Repository = "https://github.com/blackcatyb/S-AITeamwork";
+
+    /// <summary>Trang hướng dẫn trên GitHub, theo ngôn ngữ ứng dụng đang dùng. Đổi tên file trong docs thì sửa cả ở đây.</summary>
+    public static Uri Guide(bool english) => new($"{Repository}/blob/main/docs/{(english ? "USER-GUIDE.md" : "HUONG-DAN.md")}");
+
     public static IReadOnlyList<AboutLine> Lines =>
     [
         new(T("Phần mềm"), "S-AITeamwork"),

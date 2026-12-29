@@ -1,4 +1,6 @@
 {
+  "Mở hướng dẫn sử dụng trên GitHub bằng trình duyệt": "Open the user guide on GitHub in your browser",
+  "Không mở được trình duyệt. Bạn tự mở trang này: {0}": "Could not open a browser. Open this page yourself: {0}",
   "Không thấy nơi lưu dữ liệu": "Data folder not found",
   "Dữ liệu của S-AITeamwork nằm ở {0}, nhưng ổ đĩa này không có trên máy lúc này.\n\n": "S-AITeamwork keeps its data in {0}, but that drive is not available on this computer right now.\n\n",
   "Hãy cắm lại ổ đĩa rồi bấm Thử lại. Chọn nơi khác thì lịch sử cũ sẽ không hiện cho đến khi bạn chọn lại nơi cũ.": "Reconnect the drive and press Retry. If you choose another location, your old history stays hidden until you select the old location again.",

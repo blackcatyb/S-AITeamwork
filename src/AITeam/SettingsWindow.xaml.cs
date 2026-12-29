@@ -107,6 +107,13 @@ public partial class SettingsWindow : Window
 
     private void OpenDataFolder(object sender, RoutedEventArgs e) => ShellOpen.Folder(_paths.Root);
 
+    private void OpenGuide(object sender, RoutedEventArgs e)
+    {
+        var page = AboutInfo.Guide(L.IsEnglish);
+        try { ShellOpen.WebPage(page); }
+        catch (System.ComponentModel.Win32Exception) { Problem.Text = T($"Không mở được trình duyệt. Bạn tự mở trang này: {page}"); } // máy chưa có trình duyệt mặc định
+    }
+
     private void Save(object sender, RoutedEventArgs e)
     {
         if (!int.TryParse(Minutes.Text.Trim(), out var minutes) || minutes is < 1 or > 240)

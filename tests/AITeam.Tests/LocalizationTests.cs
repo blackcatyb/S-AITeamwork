@@ -38,6 +38,18 @@ public sealed partial class LocalizationTests
         Assert.Empty(problems);
     }
 
+    /// <summary>Nút Hướng dẫn trỏ tới file trên GitHub, nên file đó phải còn trong thư mục docs.</summary>
+    [Theory]
+    [InlineData(false, "HUONG-DAN.md", "# Hướng dẫn")]
+    [InlineData(true, "USER-GUIDE.md", "# S-AITeamwork user guide")]
+    public void Guide_button_opens_the_page_in_the_current_language(bool english, string name, string title)
+    {
+        var page = AboutInfo.Guide(english);
+        Assert.Equal(Uri.UriSchemeHttps, page.Scheme);
+        Assert.EndsWith("/docs/" + name, page.AbsolutePath);
+        Assert.StartsWith(title, File.ReadAllText(Path.Combine(Source(), "..", "..", "docs", name)));
+    }
+
     [Fact]
     public void Every_plain_text_in_code_has_a_translation()
     {

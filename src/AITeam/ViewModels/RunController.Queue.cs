@@ -29,6 +29,12 @@ public sealed partial class RunController
     private async Task AskQueueAsync(ConversationViewModel conversation)
     {
         if (Running == conversation) return;
+        while (_chaining && Running is null) await Task.Delay(10); // đang chuyển sang việc kế tiếp, chỉ mất một nhịp
+        if (!IsBusy || Running == conversation)
+        {
+            await SendAsync(conversation);
+            return;
+        }
         if (Running is not { } running)
         {
             dialogs.Ask(T("Đang có việc chạy"), T("Đang hoàn tác. Hãy chờ xong rồi gửi."), T("Đã hiểu"));

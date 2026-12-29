@@ -45,6 +45,9 @@ A Windows app that hands work to Claude, ChatGPT (Codex) and Google Antigravity.
 
    **Update available:** when the app opens or you click **Refresh**, the card tells you if winget has a newer version than the one in use. It is downloaded only after you click **Update** and agree; the app never updates tools by itself. If an AI is running, or the tool is open in another window, the update has to wait. This notice covers tools installed with winget (including through **Install** and the installer) and the ChatGPT build that comes with the installer. Tools installed in other ways update themselves or follow their own method.
 2. **Sign in.** Click **Sign in** on the card, sign in in your browser, then come back. The app notices it automatically and never asks for your password. If you have no project yet, the **Connect your AI accounts** page is shown in the middle.
+
+   ![Connect your AI accounts page](images/sign-in-en.png)
+
 3. **Choose a folder.** Click **+ New project** or **Open an existing folder**, or drag a folder into the left column.
 4. **Type a request** and press Enter. Use Shift+Enter for a new line.
 5. **Attach files** if needed: drop one or more files anywhere in the chat area, paste an image, or click **Attach**. Each file can be up to 25 MB and must be a type the selected AI can read. Folders are not accepted.
@@ -87,6 +90,8 @@ If you redirect during planning, a new plan is made. If you redirect during codi
 ## What AI may do in the project folder
 
 The **Access** button below the message box is set separately for each project:
+
+![Access menu](images/access-en.png)
 
 | Level | What AI may do |
 |---|---|
@@ -187,7 +192,13 @@ To sign out, click **Signed in ▾** on the card. This also signs that command-l
 - **Appearance**: choose **Follow Windows**, **Light** or **Dark**, and a color theme: Default, Lavender, Rose, Peach, Sky blue, Buttercream, Mint, or **Custom** with three colors of your own. Click to preview; the change is kept only when you click **Save**. Text and border colors are calculated to stay readable. Stop is always red and Undo is always orange.
 - **AI tools**: the path of each tool, the time limit for each step, running without plan approval, the number of fix rounds (0 to 3), continuing after a quota reset, and Windows notifications (the last two are on by default).
 - **Backup**: the backup size of each project, and removal of backups you don't need.
-- **About**: version, developer, contact, features and system requirements.
+- **About**: version, developer, contact, features and system requirements. Click **Guide** to open this page in your browser, in the app's current language (internet required).
+
+![General tab with the language choice](images/general-en.png)
+
+![Appearance tab](images/appearance-en.png)
+
+![About tab with the Guide button](images/about-en.png)
 
 When the app is in the system tray, click its icon to open it, or right-click and choose **Quit** to close it completely.
 
@@ -239,6 +250,11 @@ Also not tried with real AI: the fix round after a review, clicking Stop partway
 The **Install** button and the tool installation step in the installer have only been tried in simulation, although reading the MB count and canceling a download were tried with a real winget package. The steps for PCs without winget have also only been tried in simulation. Checking for new versions was tried with real winget, while the **Update** button has only been tried in simulation.
 
 ## Version history
+
+**1.17.0** (29 Dec 2026)
+- Added a **Guide** button in **Settings > About** that opens the user guide in the app's current language.
+- The user guide now has screenshots for signing in, choosing the access level and settings.
+- Fixed: when redirecting or running the queue, there was a very brief moment when other work could start at the same time.
 
 **1.16.0** (29 Dec 2026)
 - Choose **Tiếng Việt** or **English** in **Settings > General**. The app, its notifications and the installer all support both languages.

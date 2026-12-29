@@ -21,6 +21,9 @@
    Công cụ bị hỏng hoặc cài dở thì thẻ hiện nút **Cài lại**: ứng dụng tải bản mới và cài đè. **Thử lại** chỉ kiểm tra lại, không tải gì. File bạn tự chọn trong **Cài đặt** thì không cài lại được, hãy chọn file khác.
    **Có bản mới:** khi mở ứng dụng hoặc bấm **Làm mới**, thẻ hiện dòng "Có bản mới ..." nếu winget có bản cao hơn bản đang dùng. Bấm **Cập nhật** và đồng ý thì mới tải, ứng dụng không tự cập nhật. AI đang chạy, hoặc công cụ đang mở ở cửa sổ khác, thì phải chờ xong. Chỉ báo cho công cụ cài bằng winget (gồm **Cài tự động** và bộ cài) và bản ChatGPT kèm bộ cài; bản cài kiểu khác tự cập nhật hoặc cập nhật theo cách của nó.
 2. **Đăng nhập.** Bấm **Đăng nhập** trên thẻ, đăng nhập ở trình duyệt, rồi quay lại. Ứng dụng tự nhận biết và không bao giờ hỏi mật khẩu. Khi chưa có dự án, trang **Kết nối tài khoản AI** hiện sẵn ở giữa.
+
+   ![Trang Kết nối tài khoản AI](images/sign-in-vi.png)
+
 3. **Chọn thư mục.** Bấm **+ Dự án mới**, hoặc **Mở thư mục có sẵn**, hoặc kéo thư mục vào cột trái.
 4. **Nhập yêu cầu** rồi nhấn Enter. Shift+Enter để xuống dòng.
 5. **Đính kèm file** nếu cần: kéo một hay nhiều file thả vào bất kỳ chỗ nào của khung trò chuyện, dán ảnh, hoặc bấm **Đính kèm**. Mỗi file tối đa 25 MB, phải là loại mà AI bạn chọn đọc được. Thả thư mục thì không nhận.
@@ -63,6 +66,8 @@ Chuyển hướng khi đang lập kế hoạch thì kế hoạch được lập 
 ## Quyền của AI trong thư mục dự án
 
 Nút **Quyền** dưới ô nhập, đặt riêng cho từng dự án:
+
+![Bảng chọn quyền](images/access-vi.png)
 
 | Mức | AI được làm gì |
 |---|---|
@@ -164,7 +169,13 @@ Muốn đăng xuất, bấm **Đã đăng nhập ▾** trên thẻ. Công cụ d
 - **Giao diện**: chọn nền **Theo Windows**, **Sáng** hoặc **Tối**, và chủ đề màu Mặc định, Oải hương, Hồng phấn, Đào, Trời xanh, Kem bơ, Bạc hà, hoặc **Tự chọn** ba màu của riêng bạn. Bấm là xem thử ngay, bấm **Lưu** mới giữ lại. Màu chữ và viền tự tính theo để luôn dễ đọc; nút Dừng luôn đỏ, Hoàn tác luôn cam.
 - **Công cụ AI**: đường dẫn từng công cụ, thời gian tối đa mỗi bước, tự chạy không cần duyệt kế hoạch, số vòng sửa lỗi (0 đến 3), tự làm tiếp khi hạn mức được đặt lại và thông báo của Windows (cả hai mặc định bật).
 - **Sao lưu**: dung lượng bản sao lưu từng dự án, bỏ bớt bản không cần.
-- **Giới thiệu**: phiên bản, nhà phát triển, liên hệ, tính năng, yêu cầu hệ thống.
+- **Giới thiệu**: phiên bản, nhà phát triển, liên hệ, tính năng, yêu cầu hệ thống. Bấm **Hướng dẫn** để mở trang này trong trình duyệt, đúng ngôn ngữ ứng dụng đang dùng (cần mạng).
+
+![Thẻ Chung, có phần chọn ngôn ngữ](images/general-vi.png)
+
+![Thẻ Giao diện](images/appearance-vi.png)
+
+![Thẻ Giới thiệu, có nút Hướng dẫn](images/about-vi.png)
 
 Khi ứng dụng nằm ở khay hệ thống, bấm biểu tượng để mở lại, hoặc bấm chuột phải rồi chọn **Thoát hẳn** để tắt.
 
@@ -216,6 +227,11 @@ Cũng chưa thử với AI thật: vòng sửa lỗi sau rà soát, bấm Dừng
 Nút **Cài tự động** và bước cài công cụ trong bộ cài mới thử bằng giả lập; riêng việc đọc số MB và hủy khi đang tải đã thử với một gói winget thật. Các bước dành cho máy không có winget cũng mới thử bằng giả lập. Việc xem bản mới đã thử với winget thật, còn nút **Cập nhật** mới thử bằng giả lập.
 
 ## Lịch sử cập nhật
+
+**1.17.0** (29/12/2026)
+- Thêm nút **Hướng dẫn** trong **Cài đặt > Giới thiệu**, mở đúng trang hướng dẫn theo ngôn ngữ đang dùng.
+- Hướng dẫn có ảnh minh họa cho phần đăng nhập, chọn quyền và cài đặt.
+- Sửa lỗi: khi chuyển hướng hoặc chạy hàng chờ, có một khoảnh khắc rất ngắn mà việc khác có thể chen vào chạy chồng lên.
 
 **1.16.0** (29/12/2026)
 - Chọn ngôn ngữ **Tiếng Việt** hoặc **English** trong **Cài đặt > Chung**. Cả ứng dụng, thông báo và bộ cài đều có hai ngôn ngữ.

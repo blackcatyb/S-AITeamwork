@@ -34,7 +34,10 @@ public sealed partial class RunController(MainViewModel main, AppPaths paths, Pr
         }
     }
 
-    public bool IsBusy => Running is not null || _undoing;
+    /// <summary>Còn chuỗi việc nối nhau (chuyển hướng, hàng chờ). Giữa hai việc không được coi là rảnh, nếu không việc khác có thể chen vào chạy chồng lên.</summary>
+    private bool _chaining;
+
+    public bool IsBusy => Running is not null || _undoing || _chaining;
 
     public void Stop()
     {
@@ -119,6 +122,7 @@ public sealed partial class RunController(MainViewModel main, AppPaths paths, Pr
             await AskQueueAsync(conversation);
             return;
         }
+        _chaining = true;
         try
         {
             var finished = await RunOneAsync(conversation, work);
@@ -144,6 +148,11 @@ public sealed partial class RunController(MainViewModel main, AppPaths paths, Pr
             DropRedirect();
             PauseQueue();
             throw;
+        }
+        finally
+        {
+            _chaining = false;
+            Refresh();
         }
     }
 
