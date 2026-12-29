@@ -97,7 +97,8 @@ internal sealed class FakeDialogs : IDialogs
     public string? AskText(string title, string label, string value) => Text;
     public void ShowSettings(BackupListViewModel backups) { }
     public void OpenFolder(string folder) { }
-    public void OpenWebPage(Uri page) { }
+    public List<Uri> Pages { get; } = [];
+    public void OpenWebPage(Uri page) => Pages.Add(page);
     public void BringToFront() => BroughtToFront++;
 }
 

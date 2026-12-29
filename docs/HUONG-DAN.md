@@ -20,7 +20,7 @@
    **Máy không có winget** thì cả ứng dụng lẫn bộ cài làm lần lượt: thử bật lại winget có sẵn trong Windows; chưa được thì mở Microsoft Store để bạn cài App Installer, có winget là tự cài tiếp; máy không có Store (ví dụ Windows LTSC) thì cho bạn xem lệnh cài chính thức của hãng, bạn đồng ý mới chạy trong một cửa sổ PowerShell nhìn thấy được. Muốn dừng lệnh của hãng thì đóng cửa sổ đó.
    Công cụ bị hỏng hoặc cài dở thì thẻ hiện nút **Cài lại**: ứng dụng tải bản mới và cài đè. **Thử lại** chỉ kiểm tra lại, không tải gì. File bạn tự chọn trong **Cài đặt** thì không cài lại được, hãy chọn file khác.
    **Có bản mới:** khi mở ứng dụng hoặc bấm **Làm mới**, thẻ hiện dòng "Có bản mới ..." nếu winget có bản cao hơn bản đang dùng. Bấm **Cập nhật** và đồng ý thì mới tải, ứng dụng không tự cập nhật. AI đang chạy, hoặc công cụ đang mở ở cửa sổ khác, thì phải chờ xong. Chỉ báo cho công cụ cài bằng winget (gồm **Cài tự động** và bộ cài) và bản ChatGPT kèm bộ cài; bản cài kiểu khác tự cập nhật hoặc cập nhật theo cách của nó.
-2. **Đăng nhập.** Bấm **Đăng nhập** trên thẻ, đăng nhập ở trình duyệt, rồi quay lại. Ứng dụng tự nhận biết và không bao giờ hỏi mật khẩu. Khi chưa có dự án, trang **Kết nối tài khoản AI** hiện sẵn ở giữa.
+2. **Đăng nhập.** Bấm **Đăng nhập** trên thẻ, đăng nhập ở trình duyệt, rồi quay lại. Ứng dụng tự nhận biết và không bao giờ hỏi mật khẩu. Khi chưa có dự án, trang **Kết nối tài khoản AI** hiện sẵn ở giữa. Bấm **Hướng dẫn sử dụng** ở cuối trang đó để mở bài hướng dẫn này.
 
    ![Trang Kết nối tài khoản AI](images/sign-in-vi.png)
 
@@ -89,8 +89,14 @@ S-AI Teamwork chia một sản phẩm thành 2 đến 5 phần cho nhiều AI. B
 
 1. Chọn **Quy trình: Chia nhóm**, chọn AI ở nút **Trưởng nhóm** (mặc định là Claude, mức Cao), rồi gửi yêu cầu.
 2. Trưởng nhóm đọc dự án và đề xuất bảng phân công. Bước này tốn 1 đến 2 lượt gọi AI. Nếu yêu cầu quá nhỏ, trưởng nhóm khuyên dùng chế độ khác, bạn vẫn là người quyết định.
+
+   ![Bảng phân công: mỗi dòng là một phần việc, bên phải là AI làm phần đó](images/team-assign-vi.png)
+
 3. Đổi AI, mô hình hoặc mức ngay tại từng dòng. Dòng nào có AI chưa đăng nhập hoặc sắp hết hạn mức thì có cảnh báo.
-   Bấm **+ AI dự phòng** ở dòng nào để chọn sẵn AI làm nốt phần đó khi AI chính hết hạn mức.
+   Bấm **+ AI dự phòng** ở dòng nào để chọn sẵn AI làm nốt phần đó khi AI chính hết hạn mức. Muốn đổi thì bấm vào ô **Dự phòng**, muốn thôi thì bấm **Bỏ AI dự phòng**.
+
+   ![Phần đầu đã chọn ChatGPT làm AI dự phòng cho Claude](images/team-backup-vi.png)
+
 4. Cột phải hiện **Quy ước chung**: những thứ các phần dùng chung.
 5. **Sửa phân công** để đổi tên, việc, file, gộp hai phần, bỏ một phần, hoặc nhờ trưởng nhóm chia lại bằng lời.
 6. Bấm **Bắt đầu làm**. Khối tiến độ hiện từng phần. Bấm vào tên phần để xem chi tiết, **Dừng phần này** hoặc **Làm lại phần này**.
@@ -124,6 +130,8 @@ Khi một bước dừng dở:
 - Hãng không báo giờ đặt lại thì cứ 30 phút ứng dụng thử lại một lần. Bấm **Thôi chờ** để bỏ hẹn, hoặc tắt hẳn trong **Cài đặt > Công cụ AI**. Đã bỏ hẹn thì nút **Chờ tới ... rồi làm tiếp** hiện lại.
 - Hãy để ứng dụng mở, thu nhỏ xuống khay cũng được. Tắt ứng dụng thì hẹn vẫn còn: lần sau mở lại, đã qua giờ là ứng dụng làm tiếp ngay. Gửi yêu cầu mới trong cùng cuộc trò chuyện, hoàn tác, hoặc bấm **Dừng** thì bỏ hẹn.
 - **Giao cho AI khác**: không muốn chờ thì chọn AI, mô hình, mức rồi bấm nút giao. AI mới nhận các file đang viết dở và làm nốt. Dùng được cho từng phần, bước ghép, bước rà soát và việc sửa lỗi, kể cả khi các phần khác đang chạy. Phần đã xong không phải làm lại. Ứng dụng không bao giờ tự đổi sang AI mà bạn chưa chọn.
+
+  ![Claude hết hạn mức giữa chừng, giao phần đang dở cho ChatGPT](images/team-hand-vi.png)
 - **Làm lại phần này**: bỏ phần viết dở và làm lại từ đầu. Dùng khi phần đó đi sai hướng.
 - **Dừng**, tắt ứng dụng hay mất điện khi AI đang chạy: mở lại vẫn thấy đúng trạng thái. Bấm **Làm tiếp các phần còn lại** để làm nốt từ chỗ dở.
 
@@ -227,6 +235,10 @@ Cũng chưa thử với AI thật: vòng sửa lỗi sau rà soát, bấm Dừng
 Nút **Cài tự động** và bước cài công cụ trong bộ cài mới thử bằng giả lập; riêng việc đọc số MB và hủy khi đang tải đã thử với một gói winget thật. Các bước dành cho máy không có winget cũng mới thử bằng giả lập. Việc xem bản mới đã thử với winget thật, còn nút **Cập nhật** mới thử bằng giả lập.
 
 ## Lịch sử cập nhật
+
+**1.18.0** (29/12/2026)
+- Thêm nút **Hướng dẫn sử dụng** ở trang **Kết nối tài khoản AI**, để người mới mở lần đầu thấy ngay.
+- Phần Chia nhóm trong hướng dẫn có ảnh: bảng phân công, chọn AI dự phòng, giao việc cho AI khác.
 
 **1.17.0** (29/12/2026)
 - Thêm nút **Hướng dẫn** trong **Cài đặt > Giới thiệu**, mở đúng trang hướng dẫn theo ngôn ngữ đang dùng.

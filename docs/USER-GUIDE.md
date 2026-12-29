@@ -44,7 +44,7 @@ A Windows app that hands work to Claude, ChatGPT (Codex) and Google Antigravity.
    **Broken or unfinished installation:** the card shows a **Reinstall** button, which downloads a fresh build and installs over the old one. **Retry** only checks again and downloads nothing. A file you picked yourself in **Settings** cannot be reinstalled; choose another file instead.
 
    **Update available:** when the app opens or you click **Refresh**, the card tells you if winget has a newer version than the one in use. It is downloaded only after you click **Update** and agree; the app never updates tools by itself. If an AI is running, or the tool is open in another window, the update has to wait. This notice covers tools installed with winget (including through **Install** and the installer) and the ChatGPT build that comes with the installer. Tools installed in other ways update themselves or follow their own method.
-2. **Sign in.** Click **Sign in** on the card, sign in in your browser, then come back. The app notices it automatically and never asks for your password. If you have no project yet, the **Connect your AI accounts** page is shown in the middle.
+2. **Sign in.** Click **Sign in** on the card, sign in in your browser, then come back. The app notices it automatically and never asks for your password. If you have no project yet, the **Connect your AI accounts** page is shown in the middle. Click **User guide** at the bottom of that page to open this guide.
 
    ![Connect your AI accounts page](images/sign-in-en.png)
 
@@ -113,7 +113,13 @@ The app splits one product into 2 to 5 parts for several AIs. When you start, al
 
 1. Set **Mode** to **Team**, choose an AI with the **Team lead** button (Claude at High effort by default), then send your request.
 2. The team lead reads the project and proposes the assignments. This takes 1 to 2 AI calls. If the request is too small, the team lead recommends another mode, but the decision is yours.
-3. Change the AI, model or effort right on each row. A row shows a warning if its AI is not signed in or is running low on quota. Click **+ Backup AI** on a row to choose in advance which AI finishes that part if the main one runs out of quota.
+
+   ![Work assignment table: each row is one part, with its AI on the right](images/team-assign-en.png)
+
+3. Change the AI, model or effort right on each row. A row shows a warning if its AI is not signed in or is running low on quota. Click **+ Backup AI** on a row to choose in advance which AI finishes that part if the main one runs out of quota. Click the **Backup AI** box to change it, or **Remove backup AI** to go without one.
+
+   ![The first part has ChatGPT as the backup AI for Claude](images/team-backup-en.png)
+
 4. The right column shows the **Shared conventions**: the things the parts have in common.
 5. Click **Edit assignments** to change names, tasks or files, merge two parts, remove a part, or ask the team lead in your own words to split the work again.
 6. Click **Start work**. The progress block shows every part. Click a part's name to see its details, **Stop this part** or **Redo this part**.
@@ -147,6 +153,8 @@ When a step stops partway:
 - If the provider does not give a reset time, the app tries again every 30 minutes. Click **Don't wait** to cancel, or turn this off in **Settings > AI tools**. After canceling, you can still ask the app to wait until the reset time and continue.
 - Keep the app open; it can be minimized to the tray. If you quit, the schedule is kept: when you open the app again after the reset time, it continues right away. Sending a new request in the same chat, undoing, or clicking **Stop** cancels the schedule.
 - **Hand to another AI**: if you don't want to wait, choose an AI, model and effort, then click the hand-over button. The new AI receives the unfinished files and completes them. This works for each part, merging, reviewing and fixing, even while other parts are running. Finished parts are not redone. The app never switches to an AI you have not chosen.
+
+  ![Claude ran out of quota partway, handing the unfinished part to ChatGPT](images/team-hand-en.png)
 - **Redo this part**: discards the unfinished work and starts over. Use it when the part went in the wrong direction.
 - **If you click Stop, quit the app or lose power** while AI is running, the correct state is there when you reopen the app. Click **Continue the remaining parts** to pick up where it stopped.
 
@@ -250,6 +258,10 @@ Also not tried with real AI: the fix round after a review, clicking Stop partway
 The **Install** button and the tool installation step in the installer have only been tried in simulation, although reading the MB count and canceling a download were tried with a real winget package. The steps for PCs without winget have also only been tried in simulation. Checking for new versions was tried with real winget, while the **Update** button has only been tried in simulation.
 
 ## Version history
+
+**1.18.0** (29 Dec 2026)
+- Added a **User guide** button on the **Connect your AI accounts** page, so first-time users see it right away.
+- The Team mode section of the guide now has screenshots: the assignment table, choosing a backup AI, and handing work to another AI.
 
 **1.17.0** (29 Dec 2026)
 - Added a **Guide** button in **Settings > About** that opens the user guide in the app's current language.

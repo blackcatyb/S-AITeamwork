@@ -42,6 +42,7 @@ public sealed class MainViewModel : ObservableObject
         Projects.CollectionChanged += (_, _) => RaisePage();
 
         NewProjectCommand = new RelayCommand(NewProjectAsync);
+        GuideCommand = new RelayCommand(OpenGuide);
         OpenFolderCommand = new RelayCommand(async () =>
         {
             if (_dialogs.PickFolder(T("Mở thư mục có sẵn")) is { } folder) await OpenFolderAsync(folder);
@@ -74,6 +75,7 @@ public sealed class MainViewModel : ObservableObject
     public IReadOnlyList<RoleChoiceViewModel> Roles { get; }
 
     public RelayCommand NewProjectCommand { get; }
+    public RelayCommand GuideCommand { get; }
     public RelayCommand OpenFolderCommand { get; }
     public RelayCommand SendCommand { get; }
     public RelayCommand StopCommand { get; }
@@ -146,6 +148,14 @@ public sealed class MainViewModel : ObservableObject
         if (_dialogs.NewProject(Settings) is not { } created) return;
         SaveSettings();
         await AddProjectAsync(created.Folder, created.Name);
+    }
+
+    /// <summary>Mở trang hướng dẫn trên GitHub, theo ngôn ngữ đang dùng.</summary>
+    private void OpenGuide()
+    {
+        var page = AboutInfo.Guide(L.IsEnglish);
+        try { _dialogs.OpenWebPage(page); }
+        catch (System.ComponentModel.Win32Exception) { _dialogs.Ask(T("Hướng dẫn sử dụng"), T($"Không mở được trình duyệt. Bạn tự mở trang này: {page}"), T("Đã hiểu")); }
     }
 
     /// <summary>Mở chính thư mục được chọn, không tạo thêm thư mục con.</summary>

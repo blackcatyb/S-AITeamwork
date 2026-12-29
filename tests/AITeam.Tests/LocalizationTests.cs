@@ -50,6 +50,20 @@ public sealed partial class LocalizationTests
         Assert.StartsWith(title, File.ReadAllText(Path.Combine(Source(), "..", "..", "docs", name)));
     }
 
+    /// <summary>Trang Kết nối tài khoản AI: người mới mở được hướng dẫn khi chưa có dự án nào.</summary>
+    [Fact]
+    public Task Guide_opens_before_any_project_exists() => Ui.Run(() =>
+    {
+        using var temp = new TempFolder();
+        var dialogs = new FakeDialogs();
+        var main = ProjectTests.CreateMain(new AppPaths(temp.Sub("dữ liệu")), dialogs);
+        Assert.Empty(main.Projects);
+        Assert.True(main.GuideCommand.CanExecute(null));
+        main.GuideCommand.Execute(null);
+        Assert.Equal(AboutInfo.Guide(english: false), Assert.Single(dialogs.Pages));
+        return Task.CompletedTask;
+    });
+
     [Fact]
     public void Every_plain_text_in_code_has_a_translation()
     {
