@@ -286,6 +286,9 @@ The **Install** button and the tool installation step in the installer have only
 
 ## Version history
 
+**1.24.1** (30 Dec 2026)
+- Fixed: clicking a tool in the picker could select a different one, for example **Review** always went back to Antigravity.
+
 **1.24.0** (29 Dec 2026)
 - An update you agreed to finishes downloading by itself when you are back online or reopen the app, with nothing to click. The app waits for the connection as long as it takes, instead of reporting an error after 10 minutes.
 - If the download finishes after reopening, or takes more than 15 minutes, the app tells you and waits for you to click **Install now** instead of closing by itself.

@@ -23,7 +23,7 @@
                     <TextBlock Text="{Binding RoleNote}" Style="{StaticResource Secondary}"/>
 
                     <TextBlock Text="{l:T 'CÔNG CỤ'}" Style="{StaticResource Heading}" Margin="0,8,0,2"/>
-                    <ListBox ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" ItemContainerStyle="{StaticResource PickRow}" BorderThickness="0" Background="Transparent"
+                    <ListBox PreviewMouseLeftButtonDown="RowPressed" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" ItemContainerStyle="{StaticResource PickRow}" BorderThickness="0" Background="Transparent"
                              AutomationProperties.Name="{l:T 'Công cụ'}" HorizontalContentAlignment="Stretch">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -39,7 +39,7 @@
                         </ListBox>
 
                     <TextBlock Text="{l:T 'MÔ HÌNH'}" Style="{StaticResource Heading}" Margin="0,8,0,2"/>
-                    <ListBox ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" ItemContainerStyle="{StaticResource PickRow}" DisplayMemberPath="Name" MaxHeight="150"
+                    <ListBox PreviewMouseLeftButtonDown="RowPressed" ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" ItemContainerStyle="{StaticResource PickRow}" DisplayMemberPath="Name" MaxHeight="150"
                              BorderThickness="0" Background="Transparent" AutomationProperties.Name="{l:T 'Mô hình'}"/>
                     <DockPanel Margin="0,4,0,0">
                         <Button DockPanel.Dock="Right" Content="{l:T 'Dùng'}" Command="{Binding UseCustomModelCommand}" Style="{StaticResource BlueSoftButton}" Margin="6,0,0,0"/>
@@ -50,7 +50,7 @@
 
                     <TextBlock Text="{l:T 'MỨC SỬ DỤNG'}" Style="{StaticResource Heading}" Margin="0,8,0,2"/>
                     <TextBlock Text="{l:T 'Mức cao hơn thì làm kỹ hơn, nhưng lâu hơn và hết hạn mức nhanh hơn.'}" Style="{StaticResource Secondary}" FontSize="12"/>
-                    <ListBox ItemsSource="{Binding Efforts}" SelectedItem="{Binding SelectedEffort}" ItemContainerStyle="{StaticResource PickRow}" MaxHeight="230" BorderThickness="0"
+                    <ListBox PreviewMouseLeftButtonDown="RowPressed" ItemsSource="{Binding Efforts}" SelectedItem="{Binding SelectedEffort}" ItemContainerStyle="{StaticResource PickRow}" MaxHeight="230" BorderThickness="0"
                              Background="Transparent" AutomationProperties.Name="{l:T 'Mức sử dụng'}"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <ListBox.ItemTemplate>

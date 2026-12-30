@@ -263,6 +263,9 @@ Nút **Cài tự động** và bước cài công cụ trong bộ cài mới th�
 
 ## Lịch sử cập nhật
 
+**1.24.1** (30/12/2026)
+- Sửa lỗi bấm chọn công cụ thì bảng nhảy sang công cụ khác, ví dụ phần **Rà soát** luôn quay về Antigravity.
+
 **1.24.0** (29/12/2026)
 - Tự tải nốt bản mới bạn đã đồng ý: có mạng lại hoặc mở lại ứng dụng là tải tiếp, không cần bấm. Ứng dụng chờ mạng bao lâu cũng được, không báo lỗi sau 10 phút nữa.
 - Mở lại rồi mới tải xong, hoặc tải lâu hơn 15 phút, thì ứng dụng báo và chờ bạn bấm **Cài ngay**, không tự đóng.
